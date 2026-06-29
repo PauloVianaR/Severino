@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Provider"
+             x:Class="Severino.Mobile.Views.Provider.HomeProviderPage"
+             x:DataType="vm:HomeProviderViewModel"
+             Title="Inicio" Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="20">
+            <Label Text="{Binding Greeting}" FontSize="20" FontAttributes="Bold" TextColor="#111827"/>
+            <Frame Padding="20" CornerRadius="16" BackgroundColor="White" HasShadow="True" BorderColor="Transparent">
+                <Grid ColumnDefinitions="*,*">
+                    <VerticalStackLayout Grid.Column="0" Spacing="4">
+                        <Label Text="Novos" FontSize="12" TextColor="#6B7280"/>
+                        <Label Text="{Binding NewOrdersCount}" FontSize="28" FontAttributes="Bold" TextColor="#0D9488"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="Hoje" FontSize="12" TextColor="#6B7280"/>
+                        <Label Text="{Binding TodayOrdersCount}" FontSize="28" FontAttributes="Bold" TextColor="#F97316"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Frame>
+            <Label Text="Recentes" FontAttributes="Bold" FontSize="16" TextColor="#111827"/>
+            <CollectionView ItemsSource="{Binding RecentOrders}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Padding="16" Margin="6" CornerRadius="16" BackgroundColor="White" HasShadow="True" BorderColor="Transparent">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding ServiceName}" FontAttributes="Bold" FontSize="14" TextColor="#111827"/>
+                                <Label Text="{Binding ProviderName}" FontSize="12" TextColor="#6B7280"/>
+                                <Label Text="{Binding DateLabel}" FontSize="11" TextColor="#9CA3AF"/>
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

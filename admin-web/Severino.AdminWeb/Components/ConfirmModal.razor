@@ -1,0 +1,22 @@
+<div class="sev-modal-overlay @(Visible ? "sev-modal-show" : "")">
+    <div class="sev-modal">
+        <div class="sev-modal-header">
+            <h4>@Title</h4>
+        </div>
+        <div class="sev-modal-body">
+            <p>@Message</p>
+        </div>
+        <div class="sev-modal-footer">
+            <button class="btn-sev-outline" @onclick="OnCancel">Cancelar</button>
+            <button class="btn-sev-primary" @onclick="OnConfirm">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Confirmar";
+    [Parameter] public string Message { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public bool Visible { get; set; }
+}

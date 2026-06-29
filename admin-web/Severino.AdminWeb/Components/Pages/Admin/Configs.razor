@@ -1,0 +1,112 @@
+@page "/admin/configs"
+@attribute [Authorize(Roles = "Admin")]
+@using Severino.AdminWeb.Services
+@inject AdminApiService ApiService
+@rendermode InteractiveServer
+
+<PageTitle>Configuracoes - Severino Admin</PageTitle>
+
+<div class="sev-page">
+    <div class="sev-page-title">Configuracoes do Sistema</div>
+    <div class="sev-page-subtitle">Ajuste as configuracoes globais da plataforma</div>
+
+    <div class="sev-card">
+        <div class="grid-2" style="gap: 24px;">
+            <div>
+                <div class="mb-3">
+                    <label class="sev-label">App Online</label>
+                    <label class="sev-switch">
+                        <div class="sev-switch-track @(_getBool("AppOnline") ? "on" : "")" @onclick="@(() => ToggleBool("AppOnline"))">
+                            <div class="sev-switch-thumb"></div>
+                        </div>
+                        <span style="font-size: 13px; color: #374151;">@(_getBool("AppOnline") ? "Ativo" : "Inativo")</span>
+                    </label>
+                    <p style="font-size: 12px; color: #9CA3AF; margin-top: 4px;">Define se o app esta disponivel para novos pedidos.</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="sev-label">Taxa da Plataforma (%)</label>
+                    <input type="number" class="sev-input" value="@_values.GetValueOrDefault("PlatformFeePercent", "10")" @onchange="@((e) => Set("PlatformFeePercent", e.Value?.ToString() ?? "10"))" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="sev-label">Tipo de Taxa</label>
+                    <select class="sev-input sev-select" value="@_values.GetValueOrDefault("PlatformFeeType", "percentual")" @onchange="@((e) => Set("PlatformFeeType", e.Value?.ToString() ?? "percentual"))">
+                        <option value="percentual">Percentual</option>
+                        <option value="fixo">Fixo</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <div class="mb-3">
+                    <label class="sev-label">Taxa Fixa (R$)</label>
+                    <input type="number" step="0.01" class="sev-input" value="@_values.GetValueOrDefault("PlatformFeeFixed", "0.00")" @onchange="@((e) => Set("PlatformFeeFixed", e.Value?.ToString() ?? "0.00"))" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="sev-label">Prazo de Auto-Confirmacao (dias)</label>
+                    <input type="number" class="sev-input" value="@_values.GetValueOrDefault("PrazoAutoConfirmacaoDias", "3")" @onchange="@((e) => Set("PrazoAutoConfirmacaoDias", e.Value?.ToString() ?? "3"))" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="sev-label">Raio Maximo de Busca (km)</label>
+                    <input type="number" class="sev-input" value="@_values.GetValueOrDefault("MaxSearchRadiusKm", "100")" @onchange="@((e) => Set("MaxSearchRadiusKm", e.Value?.ToString() ?? "100"))" />
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+            <button class="btn-sev-primary" @onclick="SaveAsync">Salvar alteracoes</button>
+        </div>
+    </div>
+</div>
+
+<ToastNotification Message="@_toastMessage" Type="@_toastType" Visible="!string.IsNullOrEmpty(_toastMessage)" />
+
+@code {
+    private Dictionary<string, string> _values = new();
+    private string _toastMessage = string.Empty;
+    private string _toastType = "success";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var configs = await ApiService.GetConfigsAsync();
+        foreach (var c in configs)
+            _values[c.Key] = c.Value;
+    }
+
+    private bool _getBool(string key) => _values.TryGetValue(key, out var v) && (v == "true" || v == "1" || v == "True");
+
+    private void ToggleBool(string key)
+    {
+        _values[key] = _getBool(key) ? "false" : "true";
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void Set(string key, string value)
+    {
+        _values[key] = value;
+    }
+
+    private async Task SaveAsync()
+    {
+        foreach (var kv in _values)
+        {
+            await ApiService.UpdateConfigAsync(kv.Key, kv.Value);
+        }
+        ShowToast("Configuracoes salvas com sucesso!", "success");
+    }
+
+    private void ShowToast(string message, string type)
+    {
+        _toastMessage = message;
+        _toastType = type;
+        InvokeAsync(StateHasChanged);
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(3000);
+            await InvokeAsync(() => { _toastMessage = string.Empty; StateHasChanged(); });
+        });
+    }
+}

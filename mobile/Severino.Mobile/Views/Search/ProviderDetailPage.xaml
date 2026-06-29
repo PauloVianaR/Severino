@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Search"
+             xmlns:m="clr-namespace:Severino.Mobile.Models"
+             x:Class="Severino.Mobile.Views.Search.ProviderDetailPage"
+             x:DataType="vm:ProviderDetailViewModel"
+             Title="Detalhes do Prestador">
+    <ScrollView>
+        <VerticalStackLayout Padding="12" Spacing="8">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+            <VerticalStackLayout IsVisible="{Binding Provider, Converter={StaticResource NullToBoolConverter}}">
+                <Label Text="{Binding Provider.FullName}" FontSize="20" FontAttributes="Bold" />
+                <Label Text="{Binding Provider.Description}" FontSize="14" TextColor="Gray" />
+                <Label Text="{Binding Provider.Rating, StringFormat='Avaliacao: {0}'}" FontSize="14" />
+                <Label Text="{Binding Provider.TotalReviews, StringFormat='{0} avaliacoes'}" FontSize="14" TextColor="Gray" />
+                <Label Text="{Binding Provider.DistanceKm, StringFormat='Distancia: {0:F1} km'}" FontSize="14" IsVisible="{Binding Provider.DistanceKm, Converter={StaticResource StringToBoolConverter}}" />
+
+                <Label Text="Servicos" FontSize="16" FontAttributes="Bold" Margin="0,12,0,0" />
+                <CollectionView ItemsSource="{Binding Provider.Services}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type m:ProviderServiceDetailItem}">
+                            <Border Stroke="LightGray" StrokeThickness="1" Margin="0,4" Padding="10" StrokeShape="RoundRectangle 6">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding ServiceName}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Description}" FontSize="12" TextColor="Gray" MaxLines="2" />
+                                    <Label Text="{Binding Price, StringFormat='{0:C}'}" FontSize="12" TextColor="Green" />
+                                    <Button Text="Solicitar Servico" Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RequestServiceCommand}" CommandParameter="{Binding .}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label Text="Avaliacoes recentes" FontSize="16" FontAttributes="Bold" Margin="0,12,0,0" />
+                <CollectionView ItemsSource="{Binding Provider.Reviews}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="{x:Type m:ProviderReviewItem}">
+                            <Border Stroke="LightGray" StrokeThickness="1" Margin="0,4" Padding="10" StrokeShape="RoundRectangle 6">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding ClientName}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Rating, StringFormat='Nota: {0}'}" FontSize="12" />
+                                    <Label Text="{Binding Comment}" FontSize="12" TextColor="Gray" />
+                                    <Label Text="{Binding CreatedAt, StringFormat='{0:dd/MM/yyyy}'}" FontSize="11" TextColor="Gray" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,277 @@
+@page "/admin/services"
+@attribute [Authorize(Roles = "Admin")]
+@using Severino.AdminWeb.Services
+@inject AdminApiService ApiService
+@rendermode InteractiveServer
+
+<PageTitle>Servicos - Severino Admin</PageTitle>
+
+<div class="sev-page">
+    <div class="d-flex justify-between align-center flex-wrap" style="margin-bottom: 16px; gap: 12px;">
+        <div>
+            <div class="sev-page-title">Servicos</div>
+            <div class="sev-page-subtitle">Gerencie os servicos oferecidos na plataforma</div>
+        </div>
+        <div class="d-flex align-center" style="gap: 10px;">
+            <select class="sev-input sev-select" @bind="_selectedCategoryId" style="width: 200px;">
+                <option value="">Todas as categorias</option>
+                @foreach (var c in _categories)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            </select>
+            <button class="btn-sev-primary" @onclick="LoadAsync">Filtrar</button>
+            <button class="btn-sev-primary" @onclick="ShowCreate">+ Novo servico</button>
+        </div>
+    </div>
+
+    <div class="sev-card">
+        <table class="sev-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Categoria</th>
+                    <th>Preco Base</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in _services.Items)
+                {
+                    <tr>
+                        <td style="font-weight: 600;">@s.Name</td>
+                        <td class="text-muted">@s.CategoryName</td>
+                        <td>@s.BasePrice?.ToString("C")</td>
+                        <td>
+                            <label class="sev-switch">
+                                <div class="sev-switch-track @(s.IsActive ? "on" : "")" @onclick="() => ToggleActive(s)">
+                                    <div class="sev-switch-thumb"></div>
+                                </div>
+                            </label>
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="btn-sev-sm btn-sev-outline" @onclick="() => ShowEdit(s)">Editar</button>
+                            <button class="btn-sev-sm btn-sev-danger" style="margin-left: 6px;" @onclick="() => ConfirmDelete(s)">Remover</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="d-flex justify-between align-center" style="padding-top: 12px; border-top: 1px solid #F3F4F6;">
+            <span style="font-size: 13px; color: #6B7280;">Total: @_services.TotalCount</span>
+            <div class="d-flex align-center" style="gap: 8px;">
+                <button class="btn-sev-sm btn-sev-outline" @onclick="PrevPage" disabled="@(_page <= 1)">Anterior</button>
+                <span style="font-size: 13px; color: #6B7280;">Pagina @_services.Page</span>
+                <button class="btn-sev-sm btn-sev-outline" @onclick="NextPage">Proxima</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ConfirmModal Title="Confirmar exclusao" Message="Tem certeza que deseja remover este servico?" Visible="_showDeleteModal" OnConfirm="DeleteAsync" OnCancel="() => _showDeleteModal = false" />
+
+@if (_showForm)
+{
+    <div class="sev-modal-overlay sev-modal-show">
+        <div class="sev-modal" style="max-width: 440px;">
+            <div class="sev-modal-header">
+                <h4>@(_editing ? "Editar Servico" : "Novo Servico")</h4>
+            </div>
+            <div class="sev-modal-body">
+                <div class="mb-3">
+                    <label class="sev-label">Categoria</label>
+                    <select class="sev-input sev-select" @bind="_form.CategoryId">
+                        @foreach (var c in _categories)
+                        {
+                            <option value="@c.Id">@c.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="sev-label">Nome</label>
+                    <input class="sev-input" @bind="_form.Name" placeholder="Digite o nome" />
+                </div>
+                <div class="mb-3">
+                    <label class="sev-label">Descricao</label>
+                    <input class="sev-input" @bind="_form.Description" placeholder="Descricao breve" />
+                </div>
+                <div class="mb-3">
+                    <label class="sev-label">Preco Base (R$)</label>
+                    <input type="number" step="0.01" class="sev-input" @bind="_form.BasePrice" placeholder="0,00" />
+                </div>
+                @if (_editing)
+                {
+                    <div class="mb-3">
+                        <label class="sev-label">Status</label>
+                        <label class="sev-switch">
+                            <div class="sev-switch-track @(_form.IsActive ? "on" : "")" @onclick="() => _form.IsActive = !_form.IsActive">
+                                <div class="sev-switch-thumb"></div>
+                            </div>
+                            <span style="font-size: 13px; color: #374151;">@(_form.IsActive ? "Ativo" : "Inativo")</span>
+                        </label>
+                    </div>
+                }
+            </div>
+            <div class="sev-modal-footer">
+                <button class="btn-sev-outline" @onclick="Cancel">Cancelar</button>
+                <button class="btn-sev-primary" @onclick="SaveAsync">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+<ToastNotification Message="@_toastMessage" Type="@_toastType" Visible="!string.IsNullOrEmpty(_toastMessage)" />
+
+@code {
+    private List<CategoryDto> _categories = new();
+    private PagedResult<ServiceDto> _services = new() { Items = new(), TotalCount = 0, Page = 1, PageSize = 10 };
+    private string _selectedCategoryId = string.Empty;
+    private int _page = 1;
+    private const int PageSize = 10;
+    private bool _showForm;
+    private bool _editing;
+    private ServiceForm _form = new();
+    private string _toastMessage = string.Empty;
+    private string _toastType = "success";
+    private bool _showDeleteModal;
+    private ServiceDto? _serviceToDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCategoriesAsync();
+        await LoadAsync();
+    }
+
+    private async Task LoadCategoriesAsync()
+    {
+        _categories = await ApiService.GetCategoriesAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        ulong? catId = null;
+        if (!string.IsNullOrEmpty(_selectedCategoryId) && ulong.TryParse(_selectedCategoryId, out var cid))
+            catId = cid;
+        _services = await ApiService.GetServicesAsync(catId, _page, PageSize);
+    }
+
+    private async Task PrevPage()
+    {
+        if (_page > 1) { _page--; await LoadAsync(); }
+    }
+
+    private async Task NextPage()
+    {
+        if (_services.Page * _services.PageSize < _services.TotalCount)
+        { _page++; await LoadAsync(); }
+    }
+
+    private void ShowCreate()
+    {
+        _form = new ServiceForm();
+        if (_categories.Any()) _form.CategoryId = _categories.First().Id;
+        _editing = false;
+        _showForm = true;
+    }
+
+    private void ShowEdit(ServiceDto dto)
+    {
+        _form = new ServiceForm
+        {
+            Id = dto.Id,
+            CategoryId = dto.CategoryId,
+            Name = dto.Name,
+            Description = dto.Description,
+            BasePrice = dto.BasePrice,
+            IsActive = dto.IsActive
+        };
+        _editing = true;
+        _showForm = true;
+    }
+
+    private void Cancel() => _showForm = false;
+
+    private async Task SaveAsync()
+    {
+        if (_editing)
+        {
+            var req = new UpdateServiceRequest
+            {
+                CategoryId = _form.CategoryId,
+                Name = _form.Name,
+                Description = _form.Description,
+                BasePrice = _form.BasePrice,
+                IsActive = _form.IsActive
+            };
+            await ApiService.UpdateServiceAsync(_form.Id, req);
+            ShowToast("Servico atualizado com sucesso!", "success");
+        }
+        else
+        {
+            var req = new CreateServiceRequest
+            {
+                CategoryId = _form.CategoryId,
+                Name = _form.Name,
+                Description = _form.Description,
+                BasePrice = _form.BasePrice
+            };
+            await ApiService.CreateServiceAsync(req);
+            ShowToast("Servico criado com sucesso!", "success");
+        }
+        _showForm = false;
+        await LoadAsync();
+    }
+
+    private void ConfirmDelete(ServiceDto dto)
+    {
+        _serviceToDelete = dto;
+        _showDeleteModal = true;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_serviceToDelete is null) return;
+        await ApiService.DeleteServiceAsync(_serviceToDelete.Id);
+        _showDeleteModal = false;
+        _serviceToDelete = null;
+        ShowToast("Servico removido com sucesso!", "success");
+        await LoadAsync();
+    }
+
+    private async Task ToggleActive(ServiceDto dto)
+    {
+        var req = new UpdateServiceRequest
+        {
+            CategoryId = dto.CategoryId,
+            Name = dto.Name,
+            Description = dto.Description,
+            BasePrice = dto.BasePrice,
+            IsActive = !dto.IsActive
+        };
+        await ApiService.UpdateServiceAsync(dto.Id, req);
+        await LoadAsync();
+    }
+
+    private void ShowToast(string message, string type)
+    {
+        _toastMessage = message;
+        _toastType = type;
+        InvokeAsync(StateHasChanged);
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(3000);
+            await InvokeAsync(() => { _toastMessage = string.Empty; StateHasChanged(); });
+        });
+    }
+
+    private class ServiceForm
+    {
+        public ulong Id { get; set; }
+        public ulong CategoryId { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public decimal? BasePrice { get; set; }
+        public bool IsActive { get; set; } = true;
+    }
+}

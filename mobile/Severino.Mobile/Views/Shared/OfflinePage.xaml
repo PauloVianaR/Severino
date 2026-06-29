@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Severino.Mobile.Views.Shared.OfflinePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Offline"
+    Shell.NavBarIsVisible="False"
+    Shell.FlyoutBehavior="Disabled">
+
+    <Grid Padding="32" VerticalOptions="Center" HorizontalOptions="Center">
+        <VerticalStackLayout Spacing="24" VerticalOptions="Center" HorizontalOptions="Center">
+            <Image
+                Source="dotnet_bot.png"
+                HeightRequest="100"
+                WidthRequest="100"
+                Opacity="0.5"
+                HorizontalOptions="Center" />
+
+            <Label
+                Text="Aplicativo Offline"
+                FontSize="28"
+                FontAttributes="Bold"
+                HorizontalTextAlignment="Center" />
+
+            <Label
+                Text="O aplicativo esta temporariamente offline para manutencao. Tente novamente mais tarde."
+                FontSize="16"
+                HorizontalTextAlignment="Center"
+                TextColor="Gray" />
+
+            <Button
+                Text="Tentar novamente"
+                Clicked="OnRetryClicked"
+                BackgroundColor="{StaticResource Primary}"
+                TextColor="White"
+                HorizontalOptions="Center"
+                Margin="0,16,0,0" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

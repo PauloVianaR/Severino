@@ -1,0 +1,15 @@
+<div class="sev-stat-card" style="background: @BgColor; color: @Color;">
+    <div class="sev-stat-icon">@Icon</div>
+    <div class="sev-stat-info">
+        <div class="sev-stat-title">@Title</div>
+        <div class="sev-stat-value">@Value</div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = string.Empty;
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public string Color { get; set; } = "#0D9488";
+    [Parameter] public string BgColor { get; set; } = "#CCFBF1";
+}

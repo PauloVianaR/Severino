@@ -1,0 +1,32 @@
+<span class="sev-badge @GetClass()">@GetLabel()</span>
+
+@code {
+    [Parameter] public string Status { get; set; } = string.Empty;
+
+    private string GetClass() => Status switch
+    {
+        "pending" => "sev-badge-yellow",
+        "accepted" => "sev-badge-blue",
+        "in_progress" => "sev-badge-indigo",
+        "completed" => "sev-badge-green",
+        "dispute" or "pending_resolution" => "sev-badge-red",
+        "resolved" => "sev-badge-green",
+        "active" => "sev-badge-green",
+        "inactive" or "banned" => "sev-badge-gray",
+        _ => "sev-badge-gray"
+    };
+
+    private string GetLabel() => Status switch
+    {
+        "pending" => "Pendente",
+        "accepted" => "Aceito",
+        "in_progress" => "Em andamento",
+        "completed" => "Concluido",
+        "dispute" or "pending_resolution" => "Em disputa",
+        "resolved" => "Resolvida",
+        "active" => "Ativo",
+        "inactive" => "Inativo",
+        "banned" => "Banido",
+        _ => Status
+    };
+}

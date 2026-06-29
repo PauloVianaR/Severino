@@ -1,0 +1,38 @@
+USE severino;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+DROP TABLE IF EXISTS refresh_tokens;
+DROP TABLE IF EXISTS admin_logs;
+DROP TABLE IF EXISTS notifications;
+DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS disputes;
+DROP TABLE IF EXISTS payment_splits;
+DROP TABLE IF EXISTS payments;
+DROP TABLE IF EXISTS appointments;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS provider_services;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS addresses;
+DROP TABLE IF EXISTS providers;
+DROP TABLE IF EXISTS clients;
+DROP TABLE IF EXISTS users;
+
+DROP TABLE IF EXISTS admin_logs;
+DROP TABLE IF EXISTS notificacoes;
+DROP TABLE IF EXISTS avaliacoes;
+DROP TABLE IF EXISTS disputas;
+DROP TABLE IF EXISTS splits_pagamento;
+DROP TABLE IF EXISTS pagamentos;
+DROP TABLE IF EXISTS agendamentos;
+DROP TABLE IF EXISTS pedidos;
+DROP TABLE IF EXISTS servicos_oferecidos;
+DROP TABLE IF EXISTS categorias_servico;
+DROP TABLE IF EXISTS enderecos;
+DROP TABLE IF EXISTS prestadores;
+DROP TABLE IF EXISTS clientes;
+DROP TABLE IF EXISTS refresh_tokens;
+DROP TABLE IF EXISTS config;
+DROP TABLE IF EXISTS usuarios;
+
+SET FOREIGN_KEY_CHECKS = 1;

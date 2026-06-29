@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Severino - Protótipo V3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .device {
+    width: 100%;
+    height: 100%;
+    max-width: 414px;
+    background: #F3F4F6;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  @media (min-width: 500px) {
+    .device {
+      height: 90vh;
+      border-radius: 20px;
+      border: 10px solid #1f2937;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+    }
+  }
+
+  .screen {
+    display: none;
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background: #F3F4F6;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(12px);
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .screen.active {
+    display: flex;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Splash */
+  #splash {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0D9488, #14B8A6);
+    color: #fff;
+    z-index: 100;
+    opacity: 1; transform: none;
+  }
+  #splash .logo { font-size: 2.8rem; font-weight: 800; animation: pulse 1.2s ease-in-out infinite; letter-spacing: -0.5px; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+  /* Utility */
+  .p-16 { padding: 16px; }
+  .p-20 { padding: 20px; }
+  .pt-16 { padding-top: 16px; }
+  .pb-16 { padding-bottom: 16px; }
+  .pb-80 { padding-bottom: 80px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .mb-8 { margin-bottom: 8px; }
+  .mb-12 { margin-bottom: 12px; }
+  .mb-16 { margin-bottom: 16px; }
+  .w-100 { width: 100%; }
+
+  .text-center { text-align: center; }
+  .text-sm { font-size: 0.875rem; }
+  .text-xs { font-size: 0.75rem; }
+  .text-lg { font-size: 1.125rem; }
+  .text-xl { font-size: 1.25rem; }
+  .text-2xl { font-size: 1.5rem; }
+  .fw-600 { font-weight: 600; }
+  .fw-700 { font-weight: 700; }
+  .fw-800 { font-weight: 800; }
+
+  .flex { display: flex; }
+  .flex-1 { flex: 1; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .justify-center { justify-content: center; }
+  .justify-between { justify-content: space-between; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .gap-16 { gap: 16px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  /* Glassmorphism card */
+  .card {
+    background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.2s cubic-bezier(0.4,0,0.2,1), box-shadow 0.2s;
+  }
+  .card:active { transform: scale(0.98); }
+
+  .input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid rgba(209,213,219,0.8);
+    border-radius: 12px;
+    font-size: 1rem;
+    background: rgba(255,255,255,0.9);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input:focus { outline: none; border-color: #0D9488; box-shadow: 0 0 0 3px rgba(13,148,136,0.15); }
+  textarea.input { min-height: 90px; resize: vertical; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    width: 100%;
+    text-decoration: none;
+    color: #fff;
+    transition: transform 0.15s, opacity 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-teal { background: linear-gradient(135deg, #0D9488, #14B8A6); }
+  .btn-teal-light { background: linear-gradient(135deg, #14B8A6, #2dd4bf); }
+  .btn-orange { background: linear-gradient(135deg, #F97316, #fb923c); }
+  .btn-red { background: #ef4444; }
+  .btn-gray { background: #9CA3AF; color: #fff; }
+  .btn-white { background: #fff; color: #0D9488; border: 2px solid #0D9488; }
+  .btn-outline-red { background: transparent; color: #ef4444; border: 2px solid #ef4444; }
+
+  .role-segment {
+    display: flex;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(229,231,235,0.8);
+    border-radius: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(6px);
+  }
+  .role-segment button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    cursor: pointer;
+    color: #9CA3AF;
+    font-size: 0.8rem;
+    transition: color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .role-segment button.active {
+    color: #0D9488;
+    background: rgba(13,148,136,0.08);
+  }
+  .role-segment button.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 15%; width: 70%; height: 2.5px;
+    background: #0D9488; border-radius: 2px;
+  }
+
+  /* Bottom nav iOS style */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 64px;
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(229,231,235,0.6);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 50;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  .bottom-nav.hidden-nav { transform: translateY(100%); }
+  .bottom-nav button {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 11px; color: #9CA3AF; font-weight: 600;
+    transition: color 0.2s, transform 0.1s;
+    position: relative;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .bottom-nav button:active { background: rgba(13,148,136,0.08); }
+  .bottom-nav button.active { color: #0D9488; }
+  .bottom-nav .icon { font-size: 24px; line-height: 1; }
+  .bottom-nav .dot {
+    position: absolute; top: 2px; right: 2px;
+    width: 8px; height: 8px; border-radius: 50%; background: #ef4444;
+    border: 2px solid rgba(255,255,255,0.75);
+  }
+
+  /* Admin off-canvas side nav */
+  .admin-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 90;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .admin-overlay.open { opacity: 1; pointer-events: auto; }
+  .side-nav-canvas {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 80%; max-width: 300px;
+    background: #fff;
+    z-index: 95;
+    transform: translateX(-110%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    display: flex; flex-direction: column;
+    box-shadow: 8px 0 32px rgba(0,0,0,0.18);
+    padding: 16px 0;
+  }
+  .side-nav-canvas.open { transform: translateX(0); }
+  .side-nav-canvas .brand { padding: 0 20px 16px; font-weight: 800; font-size: 1.2rem; color: #0f172a; }
+  .side-nav-canvas a {
+    display: block; padding: 14px 20px; color: #374151; text-decoration: none; font-weight: 500;
+    transition: background 0.15s;
+  }
+  .side-nav-canvas a:hover, .side-nav-canvas a.active { background: #f3f4f6; color: #0D9488; }
+
+  /* FAB */
+  .fab {
+    position: fixed; right: 20px; bottom: 84px;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, #0D9488, #14B8A6); color: #fff; border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; box-shadow: 0 8px 28px rgba(13,148,136,0.45);
+    cursor: pointer; z-index: 40;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fab:active { transform: scale(0.95); }
+
+  /* Status badges */
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .badge-yellow { background: #fef3c7; color: #92400e; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-indigo { background: #e0e7ff; color: #3730a3; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+
+  /* Star rating */
+  .stars { display: flex; gap: 6px; font-size: 1.6rem; cursor: pointer; }
+  .stars .star { color: #D1D5DB; transition: color 0.15s; }
+  .stars .star.active { color: #F97316; }
+
+  /* Toggle */
+  .toggle { width: 44px; height: 24px; border-radius: 12px; background: #D1D5DB; position: relative; cursor: pointer; transition: background .2s; }
+  .toggle::after { content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+  .toggle.on { background: #0D9488; }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #E5E7EB; }
+  th { background: #fff; font-weight: 700; color: #374151; position: sticky; top:0; }
+  tr:hover td { background: #f9fafb; }
+
+  /* Range */
+  input[type=range] { width: 100%; }
+
+  /* Header screens */
+  .screen-header {
+    background: rgba(255,255,255,0.9);
+    padding: 16px;
+    border-bottom: 1px solid rgba(229,231,235,0.7);
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 10;
+  }
+
+  /* Chip */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border-radius: 999px; background: #CCFBF1; color: #0f766e;
+    font-size: 0.8rem; font-weight: 600; border: 1px solid #99f6e4;
+  }
+
+  /* Cover image */
+  .cover { width:100%; height:180px; object-fit:cover; border-radius: 16px; }
+
+  .sticky-bottom {
+    position: sticky; bottom: 0; background: rgba(255,255,255,0.95); padding: 12px 16px;
+    border-top: 1px solid rgba(229,231,235,0.7); display: flex; gap: 8px;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Timeline */
+  .timeline { display:flex; flex-direction:column; gap:12px; padding-left:8px; border-left:2px solid #E5E7EB; margin-left:8px; }
+  .timeline-item { position:relative; padding-left:16px; }
+  .timeline-item::before { content:''; position:absolute; left:-7px; top:6px; width:12px; height:12px; border-radius:50%; background:#D1D5DB; }
+  .timeline-item.done::before { background:#0D9488; }
+
+  /* Home Client header gradient */
+  .home-header {
+    background: linear-gradient(135deg, #0D9488, #14B8A6);
+    border-radius: 0 0 24px 24px;
+    padding: 16px 16px 24px;
+    color: #fff;
+    position: relative;
+  }
+
+  /* Category grid item */
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .cat-item {
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .cat-item:active { transform: scale(0.97); }
+  .cat-item .emoji { font-size: 32px; line-height: 1; }
+
+  /* Carousel */
+  .carousel { position: relative; width: 100%; overflow: hidden; border-radius: 16px; }
+  .carousel-track { display: flex; transition: transform 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .carousel-slide { min-width: 100%; height: 160px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; text-align: center; padding: 20px; position: relative; }
+  .carousel-dots { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
+  .carousel-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); transition: background 0.2s; cursor: pointer; }
+  .carousel-dot.active { background: #fff; }
+
+  /* Horizontal scroll lists */
+  .h-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+  .h-scroll::-webkit-scrollbar { display: none; }
+  .h-scroll > * { scroll-snap-align: start; flex-shrink: 0; }
+
+  /* Prestador bolota (story style) */
+  .story-item { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 80px; text-align: center; }
+  .story-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #CCFBF1; display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; border: 3px solid #0D9488;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .story-name { font-size: 0.7rem; font-weight: 600; color: #374151; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .story-meta { font-size: 0.65rem; color: #9CA3AF; }
+
+  /* Chat bubbles */
+  .chat-bubble { padding: 10px 14px; border-radius: 16px; max-width: 75%; font-size: 0.95rem; line-height: 1.35; word-wrap: break-word; }
+  .chat-bubble.me { align-self: flex-end; background: #0D9488; color: #fff; border-bottom-right-radius: 4px; }
+  .chat-bubble.them { align-self: flex-start; background: #E5E7EB; color: #111827; border-bottom-left-radius: 4px; }
+
+  /* Popups */
+  .popup-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 80;
+    display: none; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .popup-overlay.open { display: flex; opacity: 1; }
+  .popup-card {
+    background: #fff; border-radius: 16px; padding: 24px;
+    width: 85%; max-width: 360px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    transform: scale(0.9); opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+  }
+  .popup-overlay.open .popup-card { transform: scale(1); opacity: 1; }
+
+  /* Payment */
+  .credit-card {
+    background: linear-gradient(135deg, #1f2937, #374151);
+    border-radius: 16px; padding: 20px; color: #fff;
+    position: relative; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .credit-card .chip-icon { width: 40px; height: 28px; background: linear-gradient(135deg, #fbbf24, #f59e0b); border-radius: 6px; margin-bottom: 16px; }
+  .credit-card .number { font-size: 1.25rem; letter-spacing: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+  /* Admin header bar inside admin screens */
+  .admin-bar {
+    background: #fff; padding: 14px 16px; border-bottom: 1px solid #E5E7EB;
+    display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10;
+  }
+
+  /* Notification badge on header icons */
+  .notif-btn { position: relative; background: none; border: none; font-size: 1.3rem; cursor: pointer; }
+  .notif-badge { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; }
+</style>
+</head>
+<body>
+
+<div class="device" id="device">
+
+<!-- ========== 1. SPLASH ========== -->
+<section class="screen active" id="splash">
+  <div class="logo">Severino</div>
+  <p class="mt-12 text-sm" style="opacity:.9">Conectando quem precisa com quem faz</p>
+</section>
+
+<!-- ========== 2. LOGIN ========== -->
+<section class="screen" id="login">
+  <div class="p-20 flex flex-col justify-center flex-1">
+    <div class="text-center mb-16">
+      <div class="text-2xl fw-800" style="color:#0D9488">Severino</div>
+      <p class="text-sm mt-8" style="color:#6B7280">Entre na sua conta</p>
+    </div>
+    <div class="mt-24 flex flex-col gap-12">
+      <input class="input" type="email" placeholder="Email" id="login-email">
+      <div style="position:relative">
+        <input class="input" type="password" placeholder="Senha" id="login-password">
+        <button type="button" onclick="togglePassword('login-password')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6B7280">👁</button>
+      </div>
+      <button class="btn btn-teal" onclick="doLogin()">Entrar</button>
+      <div class="text-center text-sm" style="color:#6B7280">
+        Ainda não tem conta? <a href="#" onclick="showScreen('register-role')" style="color:#0D9488; font-weight:700; text-decoration:none">Criar conta</a>
+      </div>
+      <button class="btn btn-gray" onclick="showScreen('admin-login')">Entrar como admin</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. REGISTER ROLE ========== -->
+<section class="screen" id="register-role">
+  <div class="p-20 flex flex-col justify-center flex-1">
+    <div class="text-center mb-16">
+      <div class="text-2xl fw-800" style="color:#0D9488">Severino</div>
+      <p class="mt-12" style="color:#374151">Como deseja usar o app?</p>
+    </div>
+    <div class="flex flex-col gap-16">
+      <button class="card text-center" onclick="showScreen('register-client'); currentRole='client'" style="cursor:pointer">
+        <div class="text-2xl">🏠</div>
+        <div class="mt-12 fw-700 text-lg">Quero contratar</div>
+        <div class="mt-8 text-sm" style="color:#6B7280">Encontre prestadores para seus serviços</div>
+      </button>
+      <button class="card text-center" onclick="showScreen('register-provider'); currentRole='provider'" style="cursor:pointer">
+        <div class="text-2xl">🔧</div>
+        <div class="mt-12 fw-700 text-lg">Quero trabalhar</div>
+        <div class="mt-8 text-sm" style="color:#6B7280">Ofereça seus serviços e ganhe dinheiro</div>
+      </button>
+    </div>
+    <button class="btn btn-gray mt-24" onclick="showScreen('login')">Voltar</button>
+  </div>
+</section>
+
+<!-- ========== 4. REGISTER CLIENT ========== -->
+<section class="screen" id="register-client">
+  <div class="screen-header">
+    <button onclick="showScreen('register-role')" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <span class="fw-700">Criar conta - Cliente</span>
+    <span></span>
+  </div>
+  <div class="p-16 flex flex-col gap-12 pb-80">
+    <input class="input" placeholder="Nome completo">
+    <input class="input" type="email" placeholder="Email">
+    <input class="input" type="tel" placeholder="Telefone">
+    <input class="input" placeholder="Endereço">
+    <div>
+      <label class="text-sm fw-600">Raio de busca (km)</label>
+      <input class="input mt-8" type="range" min="1" max="100" value="10" id="range-client" oninput="updateRangeDisplay('range-client-disp', this.value)">
+      <div class="mt-8 text-sm fw-600" id="range-client-disp">10 km</div>
+    </div>
+    <div style="position:relative">
+      <input class="input" type="password" placeholder="Senha" id="reg-client-pass">
+      <button type="button" onclick="togglePassword('reg-client-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6B7280">👁</button>
+    </div>
+    <button class="btn btn-teal" onclick="showScreen('home-client'); currentRole='client'">Criar conta</button>
+  </div>
+</section>
+
+<!-- ========== 5. REGISTER PROVIDER ========== -->
+<section class="screen" id="register-provider">
+  <div class="screen-header">
+    <button onclick="showScreen('register-role')" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <span class="fw-700">Criar conta - Prestador</span>
+    <span></span>
+  </div>
+  <div class="p-16 flex flex-col gap-12 pb-80">
+    <input class="input" placeholder="Nome completo">
+    <input class="input" type="email" placeholder="Email">
+    <input class="input" type="tel" placeholder="Telefone">
+    <input class="input" placeholder="Endereço">
+    <div>
+      <label class="text-sm fw-600">Raio de atuação (km)</label>
+      <input class="input mt-8" type="range" min="1" max="100" value="15" id="range-provider" oninput="updateRangeDisplay('range-provider-disp', this.value)">
+      <div class="mt-8 text-sm fw-600" id="range-provider-disp">15 km</div>
+    </div>
+    <textarea class="input" placeholder="Bio / Sobre você"></textarea>
+    <div style="position:relative">
+      <input class="input" type="password" placeholder="Senha" id="reg-provider-pass">
+      <button type="button" onclick="togglePassword('reg-provider-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6B7280">👁</button>
+    </div>
+    <button class="btn btn-teal" onclick="showScreen('home-provider'); currentRole='provider'">Criar conta</button>
+  </div>
+</section>
+
+<!-- ========== 6. HOME CLIENT (iFood style) ========== -->
+<section class="screen" id="home-client">
+  <div class="pb-80" style="overflow-y:auto">
+    <!-- Header gradient -->
+    <div class="home-header">
+      <div class="flex justify-between items-center">
+        <button class="notif-btn" style="color:#fff">🔔<span class="notif-badge"></span></button>
+        <div class="text-center">
+          <div class="text-sm" style="opacity:.9">Olá,</div>
+          <div class="fw-700 text-lg">João Cliente</div>
+        </div>
+        <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:2px solid rgba(255,255,255,0.4)">👤</div>
+      </div>
+    </div>
+
+    <div class="p-16">
+      <!-- Categorias 2x5 -->
+      <div class="fw-700 mb-12">Categorias</div>
+      <div class="cat-grid">
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">🧹</div>
+          <div class="mt-8 text-xs fw-600">Limpeza</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">🔧</div>
+          <div class="mt-8 text-xs fw-600">Encanamento</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">⚡</div>
+          <div class="mt-8 text-xs fw-600">Elétrica</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">🌿</div>
+          <div class="mt-8 text-xs fw-600">Jardinagem</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">🪚</div>
+          <div class="mt-8 text-xs fw-600">Carpintaria</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">🎨</div>
+          <div class="mt-8 text-xs fw-600">Pintura</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">📦</div>
+          <div class="mt-8 text-xs fw-600">Mudança</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">🛠️</div>
+          <div class="mt-8 text-xs fw-600">Consertos</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')">
+          <div class="emoji">💻</div>
+          <div class="mt-8 text-xs fw-600">Informática</div>
+        </div>
+        <div class="cat-item" onclick="showScreen('search')" style="border:1px dashed #D1D5DB; background:rgba(243,244,246,0.7)">
+          <div class="emoji">→</div>
+          <div class="mt-8 text-xs fw-600" style="color:#6B7280">Ver mais</div>
+        </div>
+      </div>
+
+      <!-- Carrossel -->
+      <div class="mt-16">
+        <div class="carousel" id="home-carousel">
+          <div class="carousel-track" id="carousel-track">
+            <div class="carousel-slide" style="background: linear-gradient(135deg,#0D9488,#14B8A6)">
+              <div>Limpeza profissional com 10% off</div>
+            </div>
+            <div class="carousel-slide" style="background: linear-gradient(135deg,#F97316,#fb923c)">
+              <div>Primeiro pedido com taxa zero</div>
+            </div>
+            <div class="carousel-slide" style="background: linear-gradient(135deg,#6366f1,#8b5cf6)">
+              <div>Novo na plataforma? Ganhe R$ 20</div>
+            </div>
+          </div>
+          <div class="carousel-dots">
+            <span class="carousel-dot active" onclick="goToSlide(0)"></span>
+            <span class="carousel-dot" onclick="goToSlide(1)"></span>
+            <span class="carousel-dot" onclick="goToSlide(2)"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contrate Novamente -->
+      <div class="mt-16">
+        <div class="fw-700 mb-12">Contrate Novamente</div>
+        <div class="h-scroll">
+          <div class="card" style="width:200px; padding:12px" onclick="showScreen('provider-detail')">
+            <div class="flex items-center gap-8">
+              <div style="width:40px;height:40px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:1.2rem">👷</div>
+              <div>
+                <div class="fw-600 text-sm">Carlos Reparos</div>
+                <div class="text-xs" style="color:#6B7280">Reparo hidráulico · 15/05</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="width:200px; padding:12px" onclick="showScreen('provider-detail')">
+            <div class="flex items-center gap-8">
+              <div style="width:40px;height:40px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:1.2rem">👩‍🔧</div>
+              <div>
+                <div class="fw-600 text-sm">Ana Elétrica</div>
+                <div class="text-xs" style="color:#6B7280">Instalação elétrica · 10/05</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="width:200px; padding:12px" onclick="showScreen('provider-detail')">
+            <div class="flex items-center gap-8">
+              <div style="width:40px;height:40px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:1.2rem">🧹</div>
+              <div>
+                <div class="fw-600 text-sm">Faxina Express</div>
+                <div class="text-xs" style="color:#6B7280">Limpeza residencial · 01/05</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Melhores Avaliados Próximos (bolotas) -->
+      <div class="mt-16">
+        <div class="fw-700 mb-12">Melhores Avaliados Próximos</div>
+        <div class="h-scroll">
+          <div class="story-item" onclick="showScreen('provider-detail')">
+            <div class="story-avatar" style="font-size:2rem">👷</div>
+            <div class="story-name">Carlos Reparos</div>
+            <div style="color:#F97316; font-size:0.75rem">★★★★☆</div>
+            <div class="story-meta">2,3 km</div>
+          </div>
+          <div class="story-item" onclick="showScreen('provider-detail')">
+            <div class="story-avatar" style="font-size:2rem">👩‍🔧</div>
+            <div class="story-name">Ana Elétrica</div>
+            <div style="color:#F97316; font-size:0.75rem">★★★★★</div>
+            <div class="story-meta">3,1 km</div>
+          </div>
+          <div class="story-item" onclick="showScreen('provider-detail')">
+            <div class="story-avatar" style="font-size:2rem">🧹</div>
+            <div class="story-name">Faxina Express</div>
+            <div style="color:#F97316; font-size:0.75rem">★★★★☆</div>
+            <div class="story-meta">1,5 km</div>
+          </div>
+          <div class="story-item" onclick="showScreen('provider-detail')">
+            <div class="story-avatar" style="font-size:2rem; border-color:#D1D5DB">🎨</div>
+            <div class="story-name">Pedro Pintor</div>
+            <div style="color:#F97316; font-size:0.75rem">★★★☆☆</div>
+            <div class="story-meta">4,2 km</div>
+          </div>
+          <div class="story-item" onclick="showScreen('provider-detail')">
+            <div class="story-avatar" style="font-size:2rem">🌿</div>
+            <div class="story-name">Jardineiro José</div>
+            <div style="color:#F97316; font-size:0.75rem">★★★★☆</div>
+            <div class="story-meta">5,0 km</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="fab" onclick="showScreen('search')">🔍</button>
+</section>
+
+<!-- ========== 7. SEARCH ========== -->
+<section class="screen" id="search">
+  <div class="p-16 pb-80">
+    <div class="screen-header" style="margin:-16px -16px 16px -16px">
+      <span class="fw-700">Buscar</span>
+      <span></span>
+    </div>
+    <input class="input mb-12" placeholder="✎  O que você precisa?">
+    <div class="card mb-12">
+      <div class="fw-600 mb-8">Filtros</div>
+      <div class="flex flex-col gap-12">
+        <select class="input"><option>Categoria</option><option>Reparos</option><option>Limpeza</option><option>Elétrica</option></select>
+        <div>
+          <label class="text-sm fw-600">Distância máxima</label>
+          <input class="input mt-8" type="range" min="1" max="50" value="10" oninput="updateRangeDisplay('search-dist', this.value)">
+          <div class="mt-8 text-sm fw-600" id="search-dist">10 km</div>
+        </div>
+        <div class="grid-2">
+          <input class="input" type="number" placeholder="Preço mín">
+          <input class="input" type="number" placeholder="Preço máx">
+        </div>
+        <div>
+          <label class="text-sm fw-600">Avaliação mínima</label>
+          <div class="stars mt-8" id="search-stars">
+            <span class="star" onclick="setFilterRating(1)">★</span>
+            <span class="star" onclick="setFilterRating(2)">★</span>
+            <span class="star" onclick="setFilterRating(3)">★</span>
+            <span class="star" onclick="setFilterRating(4)">★</span>
+            <span class="star" onclick="setFilterRating(5)">★</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" onclick="showScreen('provider-detail')" style="cursor:pointer">
+      <div class="flex items-center gap-12">
+        <div style="width:56px;height:56px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:1.6rem">👷</div>
+        <div class="flex-1">
+          <div class="fw-700">Carlos Reparos</div>
+          <div class="text-sm" style="color:#6B7280">Reparos gerais · 2,3 km</div>
+          <div class="text-sm" style="color:#F97316">★★★★☆ 4,2</div>
+        </div>
+        <div class="fw-700" style="color:#0D9488">R$ 80/h</div>
+      </div>
+    </div>
+    <div class="card mt-12" onclick="showScreen('provider-detail')" style="cursor:pointer">
+      <div class="flex items-center gap-12">
+        <div style="width:56px;height:56px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:1.6rem">👩‍🔧</div>
+        <div class="flex-1">
+          <div class="fw-700">Ana Elétrica</div>
+          <div class="text-sm" style="color:#6B7280">Elétrica · 3,1 km</div>
+          <div class="text-sm" style="color:#F97316">★★★★★ 4,9</div>
+        </div>
+        <div class="fw-700" style="color:#0D9488">R$ 120/h</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8. PROVIDER DETAIL ========== -->
+<section class="screen" id="provider-detail">
+  <div class="pb-80">
+    <div style="position:relative">
+      <img class="cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='414' height='180'%3E%3Crect fill='%230D9488' width='414' height='180'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='24' font-weight='bold'%3EFoto Capa%3C/text%3E%3C/svg%3E" alt="capa">
+      <button onclick="showScreen('search')" style="position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.4);color:#fff;border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1.2rem">←</button>
+    </div>
+    <div class="p-16">
+      <div class="flex items-center gap-12">
+        <div style="width:64px;height:64px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:2rem;margin-top:-40px;border:3px solid #fff">👷</div>
+        <div>
+          <div class="fw-800 text-lg">Carlos Reparos</div>
+          <div class="text-sm" style="color:#6B7280">2,3 km · Joinville, SC</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-8 mt-12">
+        <span class="badge badge-green">★ 4,2</span>
+        <span class="text-sm" style="color:#6B7280">128 avaliações</span>
+      </div>
+      <div class="mt-16 fw-700">Serviços</div>
+      <div class="flex flex-col gap-8 mt-12">
+        <div class="card flex justify-between items-center">
+          <div>
+            <div class="fw-600">Reparo hidráulico</div>
+            <div class="text-sm" style="color:#6B7280">1-2 horas</div>
+          </div>
+          <div class="fw-700" style="color:#0D9488">R$ 80</div>
+        </div>
+        <div class="card flex justify-between items-center">
+          <div>
+            <div class="fw-600">Troca de chuveiro</div>
+            <div class="text-sm" style="color:#6B7280">30-60 min</div>
+          </div>
+          <div class="fw-700" style="color:#0D9488">R$ 50</div>
+        </div>
+        <div class="card flex justify-between items-center">
+          <div>
+            <div class="fw-600">Instalação de torneira</div>
+            <div class="text-sm" style="color:#6B7280">30 min</div>
+          </div>
+          <div class="fw-700" style="color:#0D9488">R$ 40</div>
+        </div>
+      </div>
+      <div class="mt-16 fw-700">Avaliações</div>
+      <div class="card mt-12">
+        <div class="flex items-center gap-8">
+          <span style="color:#F97316">★★★★★</span>
+          <span class="text-sm fw-600">Maria S.</span>
+        </div>
+        <div class="text-sm mt-8" style="color:#374151">Excelente trabalho, chegou no horário e resolveu tudo rápido!</div>
+      </div>
+    </div>
+    <div class="sticky-bottom">
+      <button class="btn btn-teal" onclick="showScreen('service-request')">Solicitar serviço</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 9. SERVICE REQUEST ========== -->
+<section class="screen" id="service-request">
+  <div class="screen-header">
+    <button onclick="showScreen('provider-detail')" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <span class="fw-700">Solicitar serviço</span>
+    <span></span>
+  </div>
+  <div class="p-16 flex flex-col gap-12 pb-80">
+    <div class="fw-600">Qual serviço?</div>
+    <div class="flex flex-col gap-8">
+      <label class="flex items-center gap-8"><input type="radio" name="svc" checked> Reparo hidráulico</label>
+      <label class="flex items-center gap-8"><input type="radio" name="svc"> Troca de chuveiro</label>
+      <label class="flex items-center gap-8"><input type="radio" name="svc"> Instalação de torneira</label>
+    </div>
+    <textarea class="input" placeholder="Observações (opcional)"></textarea>
+    <div class="grid-2">
+      <input class="input" type="date">
+      <input class="input" type="time">
+    </div>
+    <button class="btn btn-teal mt-12" onclick="showScreen('confirmation')">Confirmar solicitação</button>
+  </div>
+</section>
+
+<!-- ========== 10. CONFIRMATION ========== -->
+<section class="screen" id="confirmation">
+  <div class="p-20 flex flex-col items-center justify-center flex-1 text-center">
+    <div style="width:80px;height:80px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:#065f46">✓</div>
+    <div class="mt-16 fw-800 text-xl" style="color:#065f46">Solicitação enviada!</div>
+    <div class="mt-8 text-sm" style="color:#6B7280">O prestador foi notificado e responderá em breve.</div>
+    <button class="btn btn-teal mt-24" onclick="showScreen('home-client')">Voltar ao início</button>
+    <button class="btn btn-white mt-12" onclick="showScreen('my-orders')">Ver meus pedidos</button>
+  </div>
+</section>
+
+<!-- ========== 11. MY ORDERS CLIENT (3 abas funcionais) ========== -->
+<section class="screen" id="my-orders">
+  <div class="p-16 pb-80">
+    <div class="screen-header" style="margin:-16px -16px 16px -16px">
+      <span class="fw-700">Meus pedidos</span>
+      <span></span>
+    </div>
+    <div class="role-segment mb-16" id="orders-client-tabs">
+      <button class="active" onclick="switchClientTab(0,this)">Aguardando</button>
+      <button onclick="switchClientTab(1,this)">Em and.</button>
+      <button onclick="switchClientTab(2,this)">Concluídos</button>
+    </div>
+
+    <!-- Aba Aguardando -->
+    <div id="client-tab-0">
+      <div class="card">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Reparo hidráulico</span>
+          <span class="badge badge-yellow">Pendente</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">Carlos Reparos · R$ 80 · Hoje 14:00</div>
+        <button class="btn btn-teal mt-12" onclick="showScreen('payment')">Ir para pagamento</button>
+      </div>
+      <div class="card mt-12">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Troca de chuveiro</span>
+          <span class="badge badge-yellow">Pendente</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">Maria S. · R$ 50 · Amanhã 09:00</div>
+        <button class="btn btn-teal mt-12" onclick="showScreen('payment')">Ir para pagamento</button>
+      </div>
+    </div>
+
+    <!-- Aba Em andamento -->
+    <div id="client-tab-1" style="display:none">
+      <div class="card" onclick="showScreen('order-detail-client')" style="cursor:pointer">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Limpeza residencial</span>
+          <span class="badge badge-indigo">Em andamento</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">Faxina Express · R$ 150 · Ontem 09:00</div>
+      </div>
+    </div>
+
+    <!-- Aba Concluídos -->
+    <div id="client-tab-2" style="display:none">
+      <div class="card">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Instalação elétrica</span>
+          <span class="badge badge-green">Concluído</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">Ana Elétrica · R$ 200 · 20/05</div>
+        <button class="btn btn-orange mt-12" onclick="openPopup('review-popup')">Avaliar Atendimento</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 12. ORDER DETAIL CLIENT ========== -->
+<section class="screen" id="order-detail-client">
+  <div class="screen-header">
+    <button onclick="showScreen('my-orders')" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <span class="fw-700">Detalhes do pedido</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="card mb-16">
+      <div class="flex justify-between items-center mb-8">
+        <span class="fw-700">Limpeza residencial</span>
+        <span class="badge badge-indigo">Em andamento</span>
+      </div>
+      <div class="text-sm" style="color:#6B7280">Faxina Express · R$ 150</div>
+    </div>
+    <div class="fw-700 mb-12">Timeline</div>
+    <div class="timeline mb-16">
+      <div class="timeline-item done"><div class="text-sm fw-600">Pedido criado</div><div class="text-xs" style="color:#6B7280">Hoje 10:30</div></div>
+      <div class="timeline-item done"><div class="text-sm fw-600">Prestador aceita</div><div class="text-xs" style="color:#6B7280">Hoje 10:35</div></div>
+      <div class="timeline-item done"><div class="text-sm fw-600">Serviço em andamento</div><div class="text-xs" style="color:#6B7280">Ontem 09:00</div></div>
+      <div class="timeline-item"><div class="text-sm fw-600">Concluído</div><div class="text-xs" style="color:#6B7280">Pendente</div></div>
+    </div>
+    <div class="flex gap-8 mb-12">
+      <button class="btn btn-teal flex-1" onclick="showScreen('chat')">💬 Iniciar Chat</button>
+      <button class="btn btn-white flex-1" style="color:#0D9488" onclick="alert('Ligar para prestador')">📞 Ligar</button>
+    </div>
+    <button class="btn btn-gray w-100" onclick="alert('Mapa em desenvolvimento')">Ver no mapa</button>
+  </div>
+</section>
+
+<!-- ========== 13. PAYMENT ========== -->
+<section class="screen" id="payment">
+  <div class="screen-header">
+    <button onclick="showScreen('my-orders')" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <span class="fw-700">Pagamento</span>
+    <span></span>
+  </div>
+  <div class="p-16 flex flex-col gap-12 pb-80">
+    <div class="card">
+      <div class="fw-600 mb-8">Resumo do pedido</div>
+      <div class="flex justify-between text-sm"><span>Reparo hidráulico</span><span>Carlos Reparos</span></div>
+      <div class="flex justify-between text-sm mt-8"><span class="fw-700">Valor total</span><span class="fw-700" style="color:#0D9488">R$ 80,00</span></div>
+    </div>
+
+    <div class="credit-card">
+      <div class="chip-icon"></div>
+      <div class="number">**** **** **** 4242</div>
+      <div class="flex justify-between mt-12 text-sm">
+        <span>JOÃO CLIENTE</span>
+        <span>12/27</span>
+      </div>
+    </div>
+
+    <input class="input" placeholder="Número do cartão" value="4242 4242 4242 4242">
+    <input class="input" placeholder="Nome no cartão" value="JOÃO CLIENTE">
+    <div class="grid-2">
+      <input class="input" placeholder="Validade" value="12/27">
+      <input class="input" placeholder="CVV" value="123">
+    </div>
+
+    <button class="btn btn-teal mt-12" id="btn-pay" onclick="simulatePayment()">Pagar R$ 80,00</button>
+    <div id="payment-loading" class="text-center mt-12" style="display:none">
+      <div class="text-sm" style="color:#6B7280">Processando pagamento...</div>
+    </div>
+    <div id="payment-success" class="text-center mt-12" style="display:none">
+      <div style="font-size:2rem">✅</div>
+      <div class="fw-700 mt-8" style="color:#065f46">Pagamento aprovado!</div>
+      <button class="btn btn-teal mt-12" onclick="showScreen('my-orders')">Voltar para Pedidos</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 14. REVIEW POPUP (modal) ========== -->
+<div class="popup-overlay" id="review-popup">
+  <div class="popup-card">
+    <div class="text-center fw-700 text-lg mb-12">Avalie o atendimento</div>
+    <div class="text-center text-sm" style="color:#6B7280">Ana Elétrica — Instalação elétrica</div>
+    <div class="stars justify-center mt-12" id="popup-review-stars">
+      <span class="star" onclick="setPopupRating(1)">★</span>
+      <span class="star" onclick="setPopupRating(2)">★</span>
+      <span class="star" onclick="setPopupRating(3)">★</span>
+      <span class="star" onclick="setPopupRating(4)">★</span>
+      <span class="star" onclick="setPopupRating(5)">★</span>
+    </div>
+    <div class="mt-8 text-center text-sm fw-600" id="popup-review-label"></div>
+    <textarea class="input mt-12" placeholder="Conte mais sobre sua experiência (opcional)"></textarea>
+    <button class="btn btn-teal mt-12" onclick="submitReview()">Enviar Avaliação</button>
+    <button class="btn btn-gray mt-8" onclick="closePopup('review-popup')">Cancelar</button>
+  </div>
+</div>
+
+<!-- ========== 15. PROFILE CLIENT ========== -->
+<section class="screen" id="profile-client">
+  <div class="p-16 pb-80">
+    <div class="screen-header" style="margin:-16px -16px 16px -16px">
+      <span class="fw-700">Meu perfil</span>
+      <span></span>
+    </div>
+    <div class="text-center mb-16">
+      <div style="width:80px;height:80px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto">👤</div>
+      <div class="mt-12 fw-700 text-lg">João Cliente</div>
+      <div class="text-sm" style="color:#6B7280">joao@email.com</div>
+    </div>
+    <div class="flex flex-col gap-12">
+      <input class="input" value="João Cliente" placeholder="Nome">
+      <input class="input" value="joao@email.com" type="email" placeholder="Email">
+      <input class="input" value="(47) 99999-9999" type="tel" placeholder="Telefone">
+      <input class="input" value="Rua das Flores, 123" placeholder="Endereço">
+      <div>
+        <label class="text-sm fw-600">Raio de busca (km)</label>
+        <input class="input mt-8" type="range" min="1" max="100" value="10" id="prof-range-cli" oninput="updateRangeDisplay('prof-range-cli-disp', this.value)">
+        <div class="mt-8 text-sm fw-600" id="prof-range-cli-disp">10 km</div>
+      </div>
+      <button class="btn btn-teal">Salvar alterações</button>
+      <button class="btn btn-red" onclick="showScreen('login')">Sair da conta</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 16. HOME PROVIDER ========== -->
+<section class="screen" id="home-provider">
+  <div class="p-16 pb-80">
+    <div class="text-center mb-16">
+      <div class="text-sm" style="color:#6B7280">Bom dia,</div>
+      <div class="fw-700 text-lg">Carlos Reparos</div>
+    </div>
+    <div class="grid-3 mb-16">
+      <div class="card text-center">
+        <div class="text-xl fw-800" style="color:#0D9488">12</div>
+        <div class="text-xs fw-600" style="color:#6B7280">Serviços</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-xl fw-800" style="color:#0D9488">3</div>
+        <div class="text-xs fw-600" style="color:#6B7280">Pedidos hoje</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-xl fw-800" style="color:#0D9488">4,2</div>
+        <div class="text-xs fw-600" style="color:#6B7280">Avaliação</div>
+      </div>
+    </div>
+    <div class="fw-700 mb-12">Novas solicitações</div>
+    <div class="card mb-12">
+      <div class="fw-600">Reparo hidráulico</div>
+      <div class="text-sm mt-8" style="color:#6B7280">João Cliente · 2,3 km · Hoje 14:00</div>
+      <div class="flex gap-8 mt-12">
+        <button class="btn btn-teal" style="flex:1" onclick="acceptOrder(this)">Aceitar</button>
+        <button class="btn btn-outline-red" style="flex:1" onclick="rejectOrder(this)">Recusar</button>
+      </div>
+    </div>
+    <div class="card mb-12">
+      <div class="fw-600">Troca de chuveiro</div>
+      <div class="text-sm mt-8" style="color:#6B7280">Maria S. · 1,5 km · Amanhã 09:00</div>
+      <div class="flex gap-8 mt-12">
+        <button class="btn btn-teal" style="flex:1" onclick="acceptOrder(this)">Aceitar</button>
+        <button class="btn btn-outline-red" style="flex:1" onclick="rejectOrder(this)">Recusar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 17. MY CATALOG ========== -->
+<section class="screen" id="my-catalog">
+  <div class="p-16 pb-80">
+    <div class="screen-header" style="margin:-16px -16px 16px -16px">
+      <span class="fw-700">Meu catálogo</span>
+      <span></span>
+    </div>
+    <button class="btn btn-teal mb-16" onclick="showScreen('add-service')">+ Adicionar Serviço</button>
+    <div class="card flex flex-col gap-12">
+      <div class="flex justify-between items-center">
+        <div class="fw-600">Reparo hidráulico</div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="text-sm" style="color:#6B7280">Preço: R$ 80 · Raio: 10 km</div>
+    </div>
+    <div class="card mt-12 flex flex-col gap-12">
+      <div class="flex justify-between items-center">
+        <div class="fw-600">Troca de chuveiro</div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="text-sm" style="color:#6B7280">Preço: R$ 50 · Raio: 10 km</div>
+    </div>
+    <div class="card mt-12 flex flex-col gap-12">
+      <div class="flex justify-between items-center">
+        <div class="fw-600">Instalação de torneira</div>
+        <div class="toggle" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="text-sm" style="color:#6B7280">Preço: R$ 40 · Raio: 10 km</div>
+    </div>
+  </div>
+  <button class="fab" onclick="showScreen('add-service')">+</button>
+</section>
+
+<!-- ========== 18. ADD SERVICE ========== -->
+<section class="screen" id="add-service">
+  <div class="screen-header">
+    <button onclick="goHome()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <span class="fw-700">Adicionar serviço</span>
+    <span></span>
+  </div>
+  <div class="p-16 flex flex-col gap-12 pb-80">
+    <div class="fw-600">Categoria</div>
+    <select class="input">
+      <option>Reparos</option>
+      <option>Limpeza</option>
+      <option>Elétrica</option>
+      <option>Hidráulica</option>
+    </select>
+    <div class="fw-600">Serviço</div>
+    <select class="input">
+      <option>Reparo hidráulico</option>
+      <option>Troca de chuveiro</option>
+      <option>Instalação de torneira</option>
+      <option>Desentupimento</option>
+    </select>
+    <div class="grid-2">
+      <div>
+        <label class="text-sm fw-600">Preço (R$)</label>
+        <input class="input mt-8" type="number" placeholder="0,00">
+      </div>
+      <div>
+        <label class="text-sm fw-600">Raio (km)</label>
+        <input class="input mt-8" type="number" placeholder="10">
+      </div>
+    </div>
+    <button class="btn btn-teal mt-12" onclick="saveService()">Adicionar ao Meu Catálogo</button>
+  </div>
+</section>
+
+<!-- ========== 19. MY ORDERS PROVIDER (4 abas) ========== -->
+<section class="screen" id="my-orders-provider">
+  <div class="p-16 pb-80">
+    <div class="screen-header" style="margin:-16px -16px 16px -16px">
+      <span class="fw-700">Meus pedidos</span>
+      <span></span>
+    </div>
+    <div class="role-segment mb-16" id="orders-provider-tabs">
+      <button class="active" onclick="switchProviderTab(0,this)">Novos</button>
+      <button onclick="switchProviderTab(1,this)">Aceitos</button>
+      <button onclick="switchProviderTab(2,this)">Em and.</button>
+      <button onclick="switchProviderTab(3,this)">Concl.</button>
+    </div>
+
+    <!-- Novos -->
+    <div id="provider-tab-0">
+      <div class="card">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Reparo hidráulico</span>
+          <span class="badge badge-yellow">Novo</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">João Cliente · R$ 80 · Hoje 14:00</div>
+        <div class="flex gap-8 mt-12">
+          <button class="btn btn-outline-red" style="flex:1" onclick="rejectOrder(this)">Recusar</button>
+          <button class="btn btn-teal" style="flex:1" onclick="acceptOrder(this)">Aceitar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aceitos -->
+    <div id="provider-tab-1" style="display:none">
+      <div class="card">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Troca de chuveiro</span>
+          <span class="badge badge-blue">Aceito</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">Maria S. · R$ 50 · Amanhã 09:00</div>
+        <button class="btn btn-teal mt-12" onclick="startService(this)">Iniciar Atendimento</button>
+      </div>
+    </div>
+
+    <!-- Em andamento -->
+    <div id="provider-tab-2" style="display:none">
+      <div class="card">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Reparo hidráulico</span>
+          <span class="badge badge-indigo">Em andamento</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">João Cliente · R$ 80 · Hoje 14:00</div>
+        <div class="flex gap-8 mt-12">
+          <button class="btn btn-teal flex-1" onclick="showScreen('chat')">💬 Chat</button>
+          <button class="btn btn-white flex-1" style="color:#0D9488" onclick="alert('Ligar para cliente')">📞 Ligar</button>
+        </div>
+        <button class="btn btn-orange mt-12 w-100" onclick="finishOrder(this)">Marcar como Concluído</button>
+      </div>
+    </div>
+
+    <!-- Concluídos -->
+    <div id="provider-tab-3" style="display:none">
+      <div class="card">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Limpeza pós-obra</span>
+          <span class="badge badge-green">Concluído</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">Pedro Cliente · R$ 300 · 18/05</div>
+        <div class="mt-8 text-sm" style="color:#F97316">★★★★★</div>
+        <button class="btn btn-teal mt-12" onclick="openPopup('review-received-popup')">Ver avaliação</button>
+      </div>
+      <div class="card mt-12">
+        <div class="flex justify-between items-center mb-8">
+          <span class="fw-700">Instalação de lustre</span>
+          <span class="badge badge-green">Concluído</span>
+        </div>
+        <div class="text-sm" style="color:#6B7280">Ana Cliente · R$ 120 · 15/05</div>
+        <div class="mt-8 text-sm fw-600" style="color:#9CA3AF">Aguardando avaliação do cliente</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 20. ORDER DETAIL PROVIDER ========== -->
+<section class="screen" id="order-detail-provider">
+  <div class="screen-header">
+    <button onclick="goHome()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <span class="fw-700">Pedido #1024</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="card mb-16">
+      <div class="flex items-center gap-12">
+        <div style="width:48px;height:48px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:1.4rem">👤</div>
+        <div>
+          <div class="fw-700">João Cliente</div>
+          <div class="text-sm" style="color:#6B7280">2,3 km · Rua das Flores, 123</div>
+        </div>
+      </div>
+      <div class="mt-12 fw-600">Reparo hidráulico</div>
+      <div class="text-sm" style="color:#6B7280">Hoje 14:00 · R$ 80</div>
+    </div>
+    <div class="flex gap-8">
+      <button class="btn btn-teal flex-1" onclick="acceptOrder(this)">Aceitar</button>
+      <button class="btn btn-outline-red flex-1" onclick="showScreen('home-provider')">Recusar</button>
+    </div>
+    <button class="btn btn-teal mt-12 w-100" onclick="this.textContent='Marcar concluído'; this.style.background='#F97316'">Iniciar serviço</button>
+  </div>
+</section>
+
+<!-- ========== 21. REVIEW RECEIVED POPUP ========== -->
+<div class="popup-overlay" id="review-received-popup">
+  <div class="popup-card">
+    <div class="text-center fw-700 text-lg mb-12">Avaliação Recebida</div>
+    <div class="text-center text-sm" style="color:#6B7280">Pedro Cliente</div>
+    <div class="stars justify-center mt-12" style="cursor:default">
+      <span class="star active">★</span>
+      <span class="star active">★</span>
+      <span class="star active">★</span>
+      <span class="star active">★</span>
+      <span class="star active">★</span>
+    </div>
+    <div class="card mt-12" style="background:#f9fafb">
+      <div class="text-sm" style="color:#374151; font-style:italic">"Trabalho impecável, deixou tudo limpinho e funcionando perfeitamente!"</div>
+    </div>
+    <button class="btn btn-teal mt-12" onclick="closePopup('review-received-popup')">Fechar</button>
+  </div>
+</div>
+
+<!-- ========== 22. PROFILE PROVIDER ========== -->
+<section class="screen" id="profile-provider">
+  <div class="p-16 pb-80">
+    <div class="screen-header" style="margin:-16px -16px 16px -16px">
+      <span class="fw-700">Meu perfil</span>
+      <span></span>
+    </div>
+    <div class="text-center mb-16">
+      <div style="width:80px;height:80px;border-radius:50%;background:#CCFBF1;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto">👷</div>
+      <div class="mt-12 fw-700 text-lg">Carlos Reparos</div>
+      <div class="text-sm" style="color:#6B7280">carlos@email.com</div>
+    </div>
+    <div class="flex flex-col gap-12">
+      <input class="input" value="Carlos Reparos" placeholder="Nome">
+      <input class="input" value="carlos@email.com" type="email" placeholder="Email">
+      <input class="input" value="(47) 98888-8888" type="tel" placeholder="Telefone">
+      <input class="input" value="Rua dos Pinos, 456" placeholder="Endereço">
+      <textarea class="input" placeholder="Bio">Especialista em reparos hidráulicos há 10 anos.</textarea>
+      <div>
+        <label class="text-sm fw-600">Raio de atuação (km)</label>
+        <input class="input mt-8" type="range" min="1" max="100" value="15" id="prof-range-prov" oninput="updateRangeDisplay('prof-range-prov-disp', this.value)">
+        <div class="mt-8 text-sm fw-600" id="prof-range-prov-disp">15 km</div>
+      </div>
+      <button class="btn btn-teal">Salvar alterações</button>
+      <button class="btn btn-red" onclick="showScreen('login')">Sair da conta</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 23. ADMIN LOGIN ========== -->
+<section class="screen admin-screen" id="admin-login">
+  <div class="p-20 flex flex-col justify-center flex-1">
+    <div class="text-center mb-16">
+      <div class="text-2xl fw-800" style="color:#0D9488">Severino Admin</div>
+      <p class="text-sm mt-8" style="color:#6B7280">Acesso restrito</p>
+    </div>
+    <div class="mt-24 flex flex-col gap-12">
+      <input class="input" type="email" placeholder="Email admin">
+      <div style="position:relative">
+        <input class="input" type="password" placeholder="Senha" id="admin-pass">
+        <button type="button" onclick="togglePassword('admin-pass')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6B7280">👁</button>
+      </div>
+      <button class="btn btn-teal" onclick="showScreen('admin-dashboard')">Entrar</button>
+      <button class="btn btn-gray" onclick="showScreen('login')">Voltar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 24. ADMIN DASHBOARD ========== -->
+<section class="screen admin-screen" id="admin-dashboard">
+  <div class="admin-bar">
+    <button onclick="toggleAdminMenu()" style="background:none;border:none;font-size:1.4rem;cursor:pointer">☰</button>
+    <span class="fw-700">Dashboard</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="grid-2">
+      <div class="card text-center">
+        <div class="text-2xl fw-800" style="color:#0D9488">1.240</div>
+        <div class="text-sm" style="color:#6B7280">Usuários</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-2xl fw-800" style="color:#0D9488">8.532</div>
+        <div class="text-sm" style="color:#6B7280">Pedidos</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-2xl fw-800" style="color:#0D9488">R$ 124k</div>
+        <div class="text-sm" style="color:#6B7280">Faturamento</div>
+      </div>
+      <div class="card text-center">
+        <div class="text-2xl fw-800" style="color:#ef4444">12</div>
+        <div class="text-sm" style="color:#6B7280">Disputas</div>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="fw-700 mb-12">Pedidos por mês</div>
+      <div style="height:160px;background:#f3f4f6;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:12px">
+        <div style="width:24px;height:40%;background:#0D9488;border-radius:4px"></div>
+        <div style="width:24px;height:55%;background:#14B8A6;border-radius:4px"></div>
+        <div style="width:24px;height:70%;background:#0D9488;border-radius:4px"></div>
+        <div style="width:24px;height:60%;background:#14B8A6;border-radius:4px"></div>
+        <div style="width:24px;height:85%;background:#0D9488;border-radius:4px"></div>
+        <div style="width:24px;height:75%;background:#14B8A6;border-radius:4px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 25. ADMIN CATEGORIES ========== -->
+<section class="screen admin-screen" id="admin-categories">
+  <div class="admin-bar">
+    <button onclick="toggleAdminMenu()" style="background:none;border:none;font-size:1.4rem;cursor:pointer">☰</button>
+    <span class="fw-700">Categorias</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nome</th><th>Ícone</th><th>Serviços</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>
+          <tr><td>Reparos</td><td>🔧</td><td>45</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-gray text-sm" style="width:auto;padding:6px 10px">Editar</button></td></tr>
+          <tr><td>Limpeza</td><td>🧹</td><td>32</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-gray text-sm" style="width:auto;padding:6px 10px">Editar</button></td></tr>
+          <tr><td>Elétrica</td><td>⚡</td><td>28</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-gray text-sm" style="width:auto;padding:6px 10px">Editar</button></td></tr>
+          <tr><td>Pintura</td><td>🎨</td><td>15</td><td><span class="badge badge-red">Inativo</span></td><td><button class="btn btn-gray text-sm" style="width:auto;padding:6px 10px">Ativar</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 26. ADMIN SERVICES ========== -->
+<section class="screen admin-screen" id="admin-services">
+  <div class="admin-bar">
+    <button onclick="toggleAdminMenu()" style="background:none;border:none;font-size:1.4rem;cursor:pointer">☰</button>
+    <span class="fw-700">Serviços</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nome</th><th>Categoria</th><th>Preço</th><th>Prestadores</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Reparo hidráulico</td><td>Reparos</td><td>R$ 80</td><td>12</td><td><span class="badge badge-green">Ativo</span></td></tr>
+          <tr><td>Troca de chuveiro</td><td>Reparos</td><td>R$ 50</td><td>8</td><td><span class="badge badge-green">Ativo</span></td></tr>
+          <tr><td>Instalação elétrica</td><td>Elétrica</td><td>R$ 120</td><td>5</td><td><span class="badge badge-green">Ativo</span></td></tr>
+          <tr><td>Limpeza pós-obra</td><td>Limpeza</td><td>R$ 200</td><td>3</td><td><span class="badge badge-red">Inativo</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 27. ADMIN CONFIGS ========== -->
+<section class="screen admin-screen" id="admin-configs">
+  <div class="admin-bar">
+    <button onclick="toggleAdminMenu()" style="background:none;border:none;font-size:1.4rem;cursor:pointer">☰</button>
+    <span class="fw-700">Configurações</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="card flex justify-between items-center mb-12">
+      <div>
+        <div class="fw-600">App Online</div>
+        <div class="text-sm" style="color:#6B7280">Permite novos pedidos e cadastros</div>
+      </div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="card mb-12">
+      <div class="fw-600">Taxa da plataforma (%)</div>
+      <input class="input mt-8" type="number" value="12">
+    </div>
+    <div class="card mb-12">
+      <div class="fw-600">Raio máximo de busca (km)</div>
+      <input class="input mt-8" type="number" value="100">
+    </div>
+    <button class="btn btn-teal">Salvar configurações</button>
+  </div>
+</section>
+
+<!-- ========== 28. ADMIN USERS ========== -->
+<section class="screen admin-screen" id="admin-users">
+  <div class="admin-bar">
+    <button onclick="toggleAdminMenu()" style="background:none;border:none;font-size:1.4rem;cursor:pointer">☰</button>
+    <span class="fw-700">Usuários</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nome</th><th>Role</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>
+          <tr><td>João Cliente</td><td>Cliente</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-red text-sm" style="width:auto;padding:6px 10px">Banir</button></td></tr>
+          <tr><td>Carlos Reparos</td><td>Prestador</td><td><span class="badge badge-green">Ativo</span></td><td><button class="btn btn-red text-sm" style="width:auto;padding:6px 10px">Banir</button></td></tr>
+          <tr><td>Maria S.</td><td>Cliente</td><td><span class="badge badge-red">Banido</span></td><td><button class="btn btn-teal text-sm" style="width:auto;padding:6px 10px">Desbanir</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 29. ADMIN DISPUTAS ========== -->
+<section class="screen admin-screen" id="admin-disputas">
+  <div class="admin-bar">
+    <button onclick="toggleAdminMenu()" style="background:none;border:none;font-size:1.4rem;cursor:pointer">☰</button>
+    <span class="fw-700">Disputas</span>
+    <span></span>
+  </div>
+  <div class="p-16 pb-80">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Cliente</th><th>Prestador</th><th>Motivo</th><th>Ações</th></tr></thead>
+        <tbody>
+          <tr><td>#D0042</td><td>João C.</td><td>Carlos R.</td><td>Serv. incompleto</td>
+            <td>
+              <button class="btn btn-teal text-sm" style="width:auto;padding:6px 10px">Cliente</button>
+              <button class="btn btn-gray text-sm" style="width:auto;padding:6px 10px">Prestador</button>
+            </td>
+          </tr>
+          <tr><td>#D0041</td><td>Maria S.</td><td>Ana Elétrica</td><td>Cobrança indevida</td>
+            <td>
+              <button class="btn btn-teal text-sm" style="width:auto;padding:6px 10px">Cliente</button>
+              <button class="btn btn-gray text-sm" style="width:auto;padding:6px 10px">Prestador</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 30. CHAT ========== -->
+<section class="screen" id="chat">
+  <div class="screen-header">
+    <button onclick="goHome()" style="background:none;border:none;cursor:pointer;font-size:1.2rem">←</button>
+    <div class="text-center flex-1">
+      <div class="fw-700">Carlos Reparos</div>
+      <div class="text-xs" style="color:#0D9488">Online</div>
+    </div>
+    <span style="width:36px"></span>
+  </div>
+  <div class="p-16 flex flex-col gap-12 flex-1" style="overflow-y:auto">
+    <div class="chat-bubble them">Olá! Confirmado para às 14h?</div>
+    <div class="chat-bubble me">Sim, pode vir!</div>
+    <div class="chat-bubble them">Perfeito, estou a caminho.</div>
+    <div class="chat-bubble me">Ótimo. Estou te esperando.</div>
+  </div>
+  <div class="sticky-bottom">
+    <input class="input" placeholder="Digite uma mensagem..." style="flex:1">
+    <button class="btn btn-teal" style="width:auto; padding:14px 20px">✈️</button>
+  </div>
+</section>
+
+<!-- ========== 31. OFFLINE ========== -->
+<section class="screen" id="offline">
+  <div class="p-20 flex flex-col items-center justify-center flex-1 text-center">
+    <div class="text-4xl">📡</div>
+    <div class="mt-16 fw-800 text-lg">Você está offline</div>
+    <div class="mt-8 text-sm" style="color:#6B7280">Verifique sua conexão e tente novamente.</div>
+    <button class="btn btn-teal mt-24" onclick="goHome()">Tentar novamente</button>
+  </div>
+</section>
+
+<!-- ========== BOTTOM NAV (Cliente) ========== -->
+<nav class="bottom-nav" id="bottom-nav-client" style="display:none">
+  <button onclick="showScreen('home-client'); setActiveTab(this)"><span class="icon">🏠</span>Início</button>
+  <button onclick="showScreen('search'); setActiveTab(this)"><span class="icon">🔍</span>Buscar</button>
+  <button onclick="showScreen('my-orders'); setActiveTab(this)"><span class="icon">📋</span>Pedidos<span class="dot"></span></button>
+  <button onclick="showScreen('profile-client'); setActiveTab(this)"><span class="icon">👤</span>Perfil</button>
+</nav>
+
+<!-- ========== BOTTOM NAV (Prestador) ========== -->
+<nav class="bottom-nav" id="bottom-nav-provider" style="display:none">
+  <button onclick="showScreen('home-provider'); setActiveTab(this)"><span class="icon">🏠</span>Início</button>
+  <button onclick="showScreen('my-catalog'); setActiveTab(this)"><span class="icon">🔧</span>Catálogo</button>
+  <button onclick="showScreen('my-orders-provider'); setActiveTab(this)"><span class="icon">📋</span>Pedidos<span class="dot"></span></button>
+  <button onclick="showScreen('profile-provider'); setActiveTab(this)"><span class="icon">👤</span>Perfil</button>
+</nav>
+
+<!-- ========== ADMIN OFF-CANVAS SIDEBAR ========== -->
+<div class="admin-overlay" id="admin-overlay" onclick="toggleAdminMenu()"></div>
+<nav class="side-nav-canvas" id="admin-side-nav">
+  <div class="brand">Severino Admin</div>
+  <a href="#" onclick="adminNav('admin-dashboard')">📊 Dashboard</a>
+  <a href="#" onclick="adminNav('admin-categories')">📂 Categorias</a>
+  <a href="#" onclick="adminNav('admin-services')">🔧 Serviços</a>
+  <a href="#" onclick="adminNav('admin-users')">👥 Usuários</a>
+  <a href="#" onclick="adminNav('admin-disputas')">⚠️ Disputas</a>
+  <a href="#" onclick="adminNav('admin-configs')">⚙️ Configs</a>
+  <a href="#" onclick="adminNav('login')" style="margin-top:auto;color:#ef4444">🚪 Logout</a>
+</nav>
+
+</div><!-- /device -->
+
+<script>
+  let currentRole = null;
+  let carouselIndex = 0;
+
+  function showScreen(id) {
+    const splash = document.getElementById('splash');
+    if (splash) splash.style.display = 'none';
+
+    document.querySelectorAll('.screen').forEach(s => {
+      s.classList.remove('active');
+    });
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      window.scrollTo(0,0);
+    }
+
+    const isAdmin = id.startsWith('admin-');
+    const isChat = id === 'chat';
+    const isPayment = id === 'payment';
+    const isPopup = id.endsWith('-popup');
+    const clientNav = document.getElementById('bottom-nav-client');
+    const providerNav = document.getElementById('bottom-nav-provider');
+
+    if (isAdmin || isChat || isPayment || isPopup) {
+      clientNav.style.display = 'none';
+      providerNav.style.display = 'none';
+    } else if (currentRole === 'client') {
+      clientNav.style.display = 'flex';
+      providerNav.style.display = 'none';
+    } else if (currentRole === 'provider') {
+      clientNav.style.display = 'none';
+      providerNav.style.display = 'flex';
+    } else {
+      clientNav.style.display = 'none';
+      providerNav.style.display = 'none';
+    }
+  }
+
+  function goHome() {
+    if (currentRole === 'provider') showScreen('home-provider');
+    else if (currentRole === 'client') showScreen('home-client');
+    else showScreen('login');
+  }
+
+  function doLogin() {
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    if (email.includes('admin')) {
+      showScreen('admin-dashboard');
+    } else if (currentRole === 'provider') {
+      showScreen('home-provider');
+    } else {
+      currentRole = 'client';
+      showScreen('home-client');
+    }
+  }
+
+  function setActiveTab(btn) {
+    const nav = btn.closest('.bottom-nav');
+    if (nav) nav.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function togglePassword(inputId) {
+    const el = document.getElementById(inputId);
+    if (el) el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  function updateRangeDisplay(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value + ' km';
+  }
+
+  function setRating(n) {
+    const stars = document.querySelectorAll('#review-stars .star');
+    stars.forEach((s, i) => s.classList.toggle('active', i < n));
+    const labels = ['','Péssimo','Ruim','Regular','Bom','Excelente'];
+    document.getElementById('review-label').textContent = labels[n] || '';
+  }
+
+  function setFilterRating(n) {
+    const stars = document.querySelectorAll('#search-stars .star');
+    stars.forEach((s, i) => s.classList.toggle('active', i < n));
+  }
+
+  function setPopupRating(n) {
+    const stars = document.querySelectorAll('#popup-review-stars .star');
+    stars.forEach((s, i) => s.classList.toggle('active', i < n));
+    const labels = ['','Péssimo','Ruim','Regular','Bom','Excelente'];
+    document.getElementById('popup-review-label').textContent = labels[n] || '';
+  }
+
+  // Splash auto-hide
+  setTimeout(() => {
+    showScreen('login');
+  }, 2500);
+
+  // Carousel
+  function goToSlide(index) {
+    carouselIndex = index;
+    const track = document.getElementById('carousel-track');
+    if (track) track.style.transform = 'translateX(-' + (index * 100) + '%)';
+    document.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === index));
+  }
+  setInterval(() => {
+    carouselIndex = (carouselIndex + 1) % 3;
+    goToSlide(carouselIndex);
+  }, 4000);
+
+  // Client orders tabs
+  function switchClientTab(index, btn) {
+    const tabs = document.getElementById('orders-client-tabs');
+    tabs.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    for (let i = 0; i < 3; i++) {
+      document.getElementById('client-tab-' + i).style.display = (i === index) ? 'block' : 'none';
+    }
+  }
+
+  // Provider orders tabs
+  function switchProviderTab(index, btn) {
+    const tabs = document.getElementById('orders-provider-tabs');
+    tabs.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('provider-tab-' + i).style.display = (i === index) ? 'block' : 'none';
+    }
+  }
+
+  // Popups
+  function openPopup(id) {
+    const overlay = document.getElementById(id);
+    if (overlay) overlay.classList.add('open');
+  }
+  function closePopup(id) {
+    const overlay = document.getElementById(id);
+    if (overlay) overlay.classList.remove('open');
+  }
+  function submitReview() {
+    alert('Avaliação enviada com sucesso!');
+    closePopup('review-popup');
+  }
+
+  // Admin off-canvas
+  function toggleAdminMenu() {
+    document.getElementById('admin-side-nav').classList.toggle('open');
+    document.getElementById('admin-overlay').classList.toggle('open');
+  }
+  function adminNav(screenId) {
+    toggleAdminMenu();
+    showScreen(screenId);
+  }
+
+  // Payment simulation
+  function simulatePayment() {
+    document.getElementById('btn-pay').style.display = 'none';
+    document.getElementById('payment-loading').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('payment-loading').style.display = 'none';
+      document.getElementById('payment-success').style.display = 'block';
+    }, 2000);
+  }
+
+  // Provider actions
+  function acceptOrder(btn) {
+    alert('Pedido aceito!');
+    const card = btn.closest('.card');
+    if (card) card.remove();
+  }
+  function rejectOrder(btn) {
+    const card = btn.closest('.card');
+    if (card) card.remove();
+  }
+  function startService(btn) {
+    alert('Atendimento iniciado!');
+    if (btn) btn.remove();
+  }
+  function finishOrder(btn) {
+    alert('Pedido marcado como concluído!');
+    const card = btn.closest('.card');
+    if (card) card.remove();
+  }
+  function saveService() {
+    alert('Serviço adicionado ao catálogo!');
+    showScreen('my-catalog');
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Provider"
+             x:Class="Severino.Mobile.Views.Provider.ProfileProviderPage"
+             x:DataType="vm:ProfileProviderViewModel"
+             Title="Perfil">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <Label Text="Nome" FontAttributes="Bold"/>
+            <Label Text="{Binding FullName}"/>
+            <Label Text="Email" FontAttributes="Bold"/>
+            <Label Text="{Binding Email}"/>
+            <Label Text="Telefone" FontAttributes="Bold"/>
+            <Label Text="{Binding Phone}"/>
+            <Label Text="Descricao" FontAttributes="Bold"/>
+            <Label Text="{Binding Description}"/>
+            <Label Text="Avaliacao" FontAttributes="Bold"/>
+            <Label Text="{Binding Rating, StringFormat='{0:F1} / 5.0'}"/>
+            <Label Text="Latitude" FontAttributes="Bold"/>
+            <Label Text="{Binding Latitude, StringFormat='{0:F6}'}"/>
+            <Label Text="Longitude" FontAttributes="Bold"/>
+            <Label Text="{Binding Longitude, StringFormat='{0:F6}'}"/>
+            <Button Text="Meus Servicos" Command="{Binding MyServicesCommand}" Margin="0,12,0,0"/>
+            <Button Text="Capturar Localizacao" Command="{Binding CaptureLocationCommand}" BackgroundColor="Orange" TextColor="White"/>
+            <Button Text="Editar Perfil" Command="{Binding EditProfileCommand}" BackgroundColor="Transparent" TextColor="Blue"/>
+            <Button Text="Sair" Command="{Binding LogoutCommand}" BackgroundColor="Red" TextColor="White"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

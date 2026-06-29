@@ -1,0 +1,86 @@
+﻿@inherits LayoutComponentBase
+@using Severino.AdminWeb.Services
+@inject SeverinoAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<div class="sev-page-wrapper">
+    <nav class="sev-sidebar">
+        <div class="sev-sidebar-header">
+            <div class="sev-sidebar-logo">⚙️ Severino</div>
+            <div class="sev-sidebar-sub">Admin Panel</div>
+        </div>
+
+        <div class="sev-sidebar-user">
+            <div class="sev-sidebar-user-avatar">A</div>
+            <div class="sev-sidebar-user-info">
+                <div class="sev-sidebar-user-name">Admin Severino</div>
+                <div class="sev-sidebar-user-email">admin@severino.app</div>
+            </div>
+        </div>
+
+        <div class="sev-sidebar-sep"></div>
+
+        <div class="sev-sidebar-nav">
+            <NavLink href="/admin/dashboard" Match="NavLinkMatch.All">
+                📊 Dashboard
+            </NavLink>
+            <NavLink href="/admin/categories">
+                📁 Categorias
+            </NavLink>
+            <NavLink href="/admin/services">
+                🔧 Servicos
+            </NavLink>
+            <NavLink href="/admin/configs">
+                ⚙️ Configuracoes
+            </NavLink>
+            <NavLink href="/admin/users">
+                👥 Usuarios
+            </NavLink>
+            <NavLink href="/admin/disputas">
+                ⚠️ Disputas
+            </NavLink>
+            <div class="sev-sidebar-sep"></div>
+            <button class="sev-sidebar-logout" @onclick="Logout">
+                🚪 Logout
+            </button>
+        </div>
+    </nav>
+
+    <div style="margin-left: 260px; min-height: 100vh;">
+        <header class="sev-header">
+            <div class="sev-header-left">
+                @GetPageTitle()
+            </div>
+            <div class="sev-header-right">
+                <div class="sev-header-avatar" title="Admin Severino">A</div>
+            </div>
+        </header>
+
+        <main class="sev-page">
+            @Body
+        </main>
+    </div>
+</div>
+
+@code {
+    private string GetPageTitle()
+    {
+        var path = Navigation.Uri.Split('?')[0].TrimEnd('/');
+        return path switch
+        {
+            var p when p.EndsWith("/admin/dashboard") => "Dashboard",
+            var p when p.EndsWith("/admin/categories") => "Categorias",
+            var p when p.EndsWith("/admin/services") => "Servicos",
+            var p when p.EndsWith("/admin/configs") => "Configuracoes",
+            var p when p.EndsWith("/admin/users") => "Usuarios",
+            var p when p.EndsWith("/admin/disputas") => "Disputas",
+            _ => "Severino Admin"
+        };
+    }
+
+    private async Task Logout()
+    {
+        await AuthProvider.MarkUserAsLoggedOut();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+}

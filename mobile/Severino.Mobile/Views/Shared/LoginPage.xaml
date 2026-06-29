@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Shared"
+             x:Class="Severino.Mobile.Views.Shared.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Title="Login"
+             Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="24" VerticalOptions="Center">
+            <Label Text="Severino" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" TextColor="#0D9488" />
+            <Label Text="Entre na sua conta" FontSize="14" HorizontalOptions="Center" TextColor="#6B7280" />
+
+            <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" PlaceholderColor="#9CA3AF" />
+            <Entry Placeholder="Senha" IsPassword="True" Text="{Binding Password}" PlaceholderColor="#9CA3AF" />
+
+            <Label Text="{Binding ErrorMessage}" TextColor="#EF4444" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+            <Button Text="Entrar" Command="{Binding LoginCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" BackgroundColor="#0D9488" CornerRadius="12" HeightRequest="50" FontAttributes="Bold" TextColor="White" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#0D9488" />
+
+            <Button Text="Criar conta" Command="{Binding GoToRegisterCommand}" BackgroundColor="Transparent" TextColor="#0D9488" FontAttributes="Bold" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

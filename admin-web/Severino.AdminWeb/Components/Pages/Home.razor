@@ -1,0 +1,34 @@
+@page "/"
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Severino Admin</PageTitle>
+
+@if (_isAuthenticated)
+{
+    <div class="d-flex justify-content-center align-items-center" style="min-height: 100vh; background: #F9FAFB; font-family: system-ui, sans-serif;">
+        <div class="sev-card" style="text-align: center; padding: 48px; width: 420px;">
+            <div style="font-size: 48px; margin-bottom: 12px;">⚙️</div>
+            <h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700; color: #111827;">Severino Admin Panel</h2>
+            <p style="margin: 0 0 24px; font-size: 14px; color: #6B7280;">Gerenciamento completo da plataforma.</p>
+            <button class="btn-sev-primary" @onclick="GoToDashboard">Ir para Dashboard</button>
+        </div>
+    </div>
+}
+
+@code {
+    private bool _isAuthenticated;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _isAuthenticated = authState.User.Identity?.IsAuthenticated == true;
+
+        if (!_isAuthenticated)
+        {
+            Navigation.NavigateTo("/login", forceLoad: true);
+        }
+    }
+
+    private void GoToDashboard() => Navigation.NavigateTo("/admin/dashboard");
+}

@@ -1,0 +1,169 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = "Admin")]
+@using Severino.AdminWeb.Services
+@inject AdminApiService ApiService
+@rendermode InteractiveServer
+
+<PageTitle>Usuarios - Severino Admin</PageTitle>
+
+<div class="sev-page">
+    <div class="d-flex justify-between align-center flex-wrap" style="margin-bottom: 16px; gap: 12px;">
+        <div>
+            <div class="sev-page-title">Usuarios</div>
+            <div class="sev-page-subtitle">Gerencie os usuarios da plataforma</div>
+        </div>
+        <div class="d-flex align-center" style="gap: 10px;">
+            <input class="sev-input" placeholder="Buscar por nome ou email..." @bind="_search" style="width: 260px;" @onkeypress="OnSearchKey" />
+            <select class="sev-input sev-select" @bind="_roleFilter" style="width: 140px;">
+                <option value="">Todos perfis</option>
+                <option value="Client">Cliente</option>
+                <option value="Provider">Prestador</option>
+                <option value="Admin">Admin</option>
+            </select>
+            <select class="sev-input sev-select" @bind="_statusFilter" style="width: 140px;">
+                <option value="">Todos status</option>
+                <option value="active">Ativo</option>
+                <option value="inactive">Inativo</option>
+            </select>
+            <button class="btn-sev-primary" @onclick="LoadAsync">Filtrar</button>
+        </div>
+    </div>
+
+    <div class="sev-card">
+        <table class="sev-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Perfil</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in _users.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-center" style="gap: 10px;">
+                                <div style="width: 32px; height: 32px; border-radius: 50%; background: #0D9488; color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600;">
+                                    @GetInitials(u.FullName)
+                                </div>
+                                <span style="font-weight: 600;">@u.FullName</span>
+                            </div>
+                        </td>
+                        <td class="text-muted">@u.Email</td>
+                        <td>
+                            <span class="sev-badge @GetRoleClass(u.Role)">@GetRoleLabel(u.Role)</span>
+                        </td>
+                        <td>
+                            <StatusBadge Status="@(u.IsActive ? "active" : "inactive")" />
+                        </td>
+                        <td style="text-align: right;">
+                            @if (u.IsActive)
+                            {
+                                <button class="btn-sev-sm btn-sev-danger btn-sev-outline" @onclick="() => ToggleUser(u.Id)">Banir</button>
+                            }
+                            else
+                            {
+                                <button class="btn-sev-sm btn-sev-outline" style="border-color: #16A34A; color: #16A34A;" @onclick="() => ToggleUser(u.Id)">Reativar</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="d-flex justify-between align-center" style="padding-top: 12px; border-top: 1px solid #F3F4F6;">
+            <span style="font-size: 13px; color: #6B7280;">Total: @_users.TotalCount</span>
+            <div class="d-flex align-center" style="gap: 8px;">
+                <button class="btn-sev-sm btn-sev-outline" @onclick="PrevPage" disabled="@(_page <= 1)">Anterior</button>
+                <span style="font-size: 13px; color: #6B7280;">Pagina @_page</span>
+                <button class="btn-sev-sm btn-sev-outline" @onclick="NextPage" disabled="@(_page * PageSize >= _users.TotalCount)">Proxima</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ToastNotification Message="@_toastMessage" Type="@_toastType" Visible="!string.IsNullOrEmpty(_toastMessage)" />
+
+@code {
+    private PagedResult<UserDto> _users = new() { Items = new(), TotalCount = 0, Page = 1, PageSize = 10 };
+    private int _page = 1;
+    private const int PageSize = 10;
+    private string _search = string.Empty;
+    private string _roleFilter = string.Empty;
+    private string _statusFilter = string.Empty;
+    private string _toastMessage = string.Empty;
+    private string _toastType = "success";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        bool? isActive = null;
+        if (!string.IsNullOrEmpty(_statusFilter))
+            isActive = _statusFilter == "active";
+
+        _users = await ApiService.GetUsersAsync(
+            string.IsNullOrEmpty(_search) ? null : _search,
+            string.IsNullOrEmpty(_roleFilter) ? null : _roleFilter,
+            isActive,
+            _page,
+            PageSize);
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await LoadAsync();
+    }
+
+    private void PrevPage() { if (_page > 1) { _page--; _ = LoadAsync(); } }
+    private void NextPage() { if (_page * PageSize < _users.TotalCount) { _page++; _ = LoadAsync(); } }
+
+    private async Task ToggleUser(ulong id)
+    {
+        await ApiService.ToggleUserBanAsync(id);
+        await LoadAsync();
+        ShowToast("Status do usuario atualizado!", "success");
+    }
+
+    private string GetInitials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2) return (parts[0][0] + "" + parts[1][0]).ToUpper();
+        if (parts.Length == 1 && parts[0].Length > 0) return parts[0][0].ToString().ToUpper();
+        return "U";
+    }
+
+    private string GetRoleClass(string role) => role switch
+    {
+        "Client" => "sev-role-client",
+        "Provider" => "sev-role-provider",
+        "Admin" => "sev-role-admin",
+        _ => "sev-badge-gray"
+    };
+
+    private string GetRoleLabel(string role) => role switch
+    {
+        "Client" => "Cliente",
+        "Provider" => "Prestador",
+        "Admin" => "Admin",
+        _ => role
+    };
+
+    private void ShowToast(string message, string type)
+    {
+        _toastMessage = message;
+        _toastType = type;
+        InvokeAsync(StateHasChanged);
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(3000);
+            await InvokeAsync(() => { _toastMessage = string.Empty; StateHasChanged(); });
+        });
+    }
+}

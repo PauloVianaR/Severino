@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Client"
+             x:Class="Severino.Mobile.Views.Client.RegisterClientPage"
+             x:DataType="vm:RegisterClientViewModel"
+             Title="Cadastro Cliente">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <Label Text="Dados pessoais" FontSize="18" FontAttributes="Bold" />
+            <Entry Placeholder="Nome completo" Text="{Binding FullName}" />
+            <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
+            <Entry Placeholder="Senha (min 8 caracteres)" IsPassword="True" Text="{Binding Password}" />
+            <Entry Placeholder="Telefone" Keyboard="Telephone" Text="{Binding Phone}" />
+            <Entry Placeholder="CPF" Text="{Binding TaxId}" />
+
+            <Label Text="Endereco (opcional)" FontSize="18" FontAttributes="Bold" Margin="0,12,0,0" />
+            <Entry Placeholder="Logradouro" Text="{Binding Street}" />
+            <Grid ColumnDefinitions="2*,*" ColumnSpacing="8">
+                <Entry Placeholder="Numero" Text="{Binding Number}" Grid.Column="0" />
+                <Entry Placeholder="Complemento" Text="{Binding Complement}" Grid.Column="1" />
+            </Grid>
+            <Entry Placeholder="Bairro" Text="{Binding District}" />
+            <Grid ColumnDefinitions="2*,*" ColumnSpacing="8">
+                <Entry Placeholder="Cidade" Text="{Binding City}" Grid.Column="0" />
+                <Entry Placeholder="UF" Text="{Binding State}" MaxLength="2" Grid.Column="1" />
+            </Grid>
+            <Entry Placeholder="CEP" Keyboard="Numeric" Text="{Binding ZipCode}" />
+            <Button Text="Usar minha localizacao" Command="{Binding CaptureLocationCommand}" BackgroundColor="Transparent" TextColor="{AppThemeBinding Light=Blue, Dark=LightBlue}" />
+
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+
+            <Button Text="Cadastrar" Command="{Binding RegisterCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" Margin="0,12,0,0" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

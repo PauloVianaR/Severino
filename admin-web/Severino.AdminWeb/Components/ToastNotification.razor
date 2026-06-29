@@ -1,0 +1,22 @@
+@if (Visible)
+{
+    <div class="sev-toast">
+        <div class="sev-toast-content">
+            <span class="sev-toast-icon">@GetIcon()</span>
+            <span>@Message</span>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Message { get; set; } = string.Empty;
+    [Parameter] public string Type { get; set; } = "success";
+    [Parameter] public bool Visible { get; set; }
+
+    private string GetIcon() => Type switch
+    {
+        "success" => "✅",
+        "error" => "❌",
+        _ => "ℹ️"
+    };
+}

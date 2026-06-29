@@ -1,0 +1,88 @@
+@page "/login"
+@layout Severino.AdminWeb.Components.Layout.EmptyLayout
+@using Severino.AdminWeb.Services
+@inject AdminApiService ApiService
+@inject SeverinoAuthStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<PageTitle>Login - Severino Admin</PageTitle>
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 100vh; background: #F9FAFB; font-family: system-ui, sans-serif;">
+    <div style="background: white; border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); padding: 40px; width: 420px; max-width: 90vw; animation: fadeIn 0.4s ease;">
+        <div class="d-flex justify-content-center align-items-center" style="margin-bottom: 8px; font-size: 32px;">⚙️</div>
+        <div style="text-align: center; font-size: 22px; font-weight: 700; color: #111827;">Severino Admin</div>
+        <div style="text-align: center; font-size: 13px; color: #6B7280; margin-bottom: 28px;">Painel de administracao</div>
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="d-flex align-items-center gap-2" style="padding: 12px 16px; background: #FEE2E2; color: #991B1B; border-radius: 12px; margin-bottom: 20px; font-size: 13px;">
+                <span>❌</span>
+                <span>@_errorMessage</span>
+            </div>
+        }
+
+        <EditForm Model="_loginModel" OnValidSubmit="HandleLogin">
+            <DataAnnotationsValidator />
+            <div style="margin-bottom: 16px;">
+                <label class="sev-label">Email</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 14px;">📧</span>
+                    <InputText @bind-Value="_loginModel.Email" class="sev-input" style="padding-left: 40px;" placeholder="admin@severino.app" />
+                </div>
+            </div>
+            <div style="margin-bottom: 24px;">
+                <label class="sev-label">Senha</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 14px;">🔒</span>
+                    <InputText @bind-Value="_loginModel.Password" type="password" class="sev-input" style="padding-left: 40px;" placeholder="********" />
+                </div>
+            </div>
+            <button type="submit" class="btn-sev-primary" style="width: 100%;" disabled="@_isLoading">
+                @if (_isLoading)
+                {
+                    <span class="login-spinner"></span>
+                }
+                Entrar
+            </button>
+        </EditForm>
+    </div>
+</div>
+
+<style>
+    .login-spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; display: inline-block; animation: spin 0.8s linear infinite; }
+    @@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+@code {
+    private LoginModel _loginModel = new();
+    private string? _errorMessage;
+    private bool _isLoading;
+
+    private async Task HandleLogin()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            var response = await ApiService.LoginAsync(_loginModel.Email, _loginModel.Password);
+            if (response is not null)
+            {
+                await AuthProvider.MarkUserAsAuthenticated(response.AccessToken, response.RefreshToken);
+                Navigation.NavigateTo("/admin/dashboard", forceLoad: true);
+            }
+            else
+            {
+                _errorMessage = "Email ou senha invalidos.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Erro ao conectar: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

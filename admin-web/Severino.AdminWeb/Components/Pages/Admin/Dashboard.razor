@@ -1,0 +1,71 @@
+@page "/admin/dashboard"
+@attribute [Authorize(Roles = "Admin")]
+@using Severino.AdminWeb.Services
+@inject AdminApiService ApiService
+@rendermode InteractiveServer
+
+<PageTitle>Dashboard - Severino Admin</PageTitle>
+
+<div class="sev-page">
+    <div class="sev-page-title">Dashboard</div>
+    <div class="sev-page-subtitle">Visao geral da plataforma</div>
+
+    <div class="grid-4" style="margin-bottom: 20px;">
+        <StatCard Icon="👥" Title="Total Usuarios" Value="@_stats?.TotalUsers.ToString()" Color="#0D9488" BgColor="#CCFBF1" />
+        <StatCard Icon="📋" Title="Pedidos Hoje" Value="@_stats?.OrdersToday.ToString()" Color="#2563EB" BgColor="#DBEAFE" />
+        <StatCard Icon="💰" Title="Faturamento" Value="@_stats?.RevenueToday.ToString("C")" Color="#16A34A" BgColor="#DCFCE7" />
+        <StatCard Icon="⚠️" Title="Disputas Abertas" Value="@_stats?.OpenDisputes.ToString()" Color="#DC2626" BgColor="#FEE2E2" />
+    </div>
+
+    <div class="grid-2" style="margin-bottom: 20px;">
+        <div class="sev-card">
+            <div style="font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 12px;">Faturamento nos ultimos 7 dias</div>
+            <div class="sev-chart-placeholder">
+                <div class="sev-chart-bars">
+                    @if (_stats is not null)
+                    {
+                        var max = _stats.ChartData.Any() ? _stats.ChartData.Max() : 1;
+                        var colors = new[] { "#0D9488", "#F97316", "#3B82F6" };
+                        var labels = new[] { "Seg", "Ter", "Qua", "Qui", "Sex", "Sab", "Dom" };
+                        for (int i = 0; i < _stats.ChartData.Count; i++)
+                        {
+                            var h = (int)((_stats.ChartData[i] / max) * 140);
+                            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                                <div class="sev-chart-bar" style="height: @(h)px; background: @(colors[i % colors.Length]);"></div>
+                                <div class="sev-chart-label">@labels[i]</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="sev-card">
+            <div style="font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 12px;">Ultimos Pedidos</div>
+            @if (_stats is not null)
+            {
+                foreach (var order in _stats.RecentOrders)
+                {
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #F3F4F6;">
+                        <div>
+                            <div style="font-weight: 600; font-size: 13px; color: #111827;">@order.ServiceName</div>
+                            <div style="font-size: 12px; color: #6B7280;">@order.ClientName → @order.ProviderName</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 600; font-size: 13px; color: #111827;">@((order.FinalAmount ?? order.BaseAmount).ToString("C"))</div>
+                            <StatusBadge Status="@order.Status" />
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private DashboardStats? _stats;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _stats = await ApiService.GetDashboardStatsAsync();
+    }
+}

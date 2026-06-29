@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Search"
+             xmlns:m="clr-namespace:Severino.Mobile.Models"
+             x:Class="Severino.Mobile.Views.Search.SearchPage"
+             x:DataType="vm:SearchViewModel"
+             Title="{Binding PageTitle}">
+    <Grid RowDefinitions="Auto,*">
+        <RefreshView Grid.Row="0" IsRefreshing="{Binding IsBusy}">
+            <VerticalStackLayout Padding="12" Spacing="8">
+                <Picker Title="Categoria"
+                        x:DataType="{x:Type vm:SearchViewModel}"
+                        ItemsSource="{Binding Categories}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding SelectedCategory}" />
+                <Picker Title="Servico"
+                        x:DataType="{x:Type vm:SearchViewModel}"
+                        ItemsSource="{Binding Services}"
+                        ItemDisplayBinding="{Binding Name}"
+                        SelectedItem="{Binding SelectedService}" />
+                <Grid ColumnDefinitions="Auto,*">
+                    <Label Grid.Column="0" Text="Distancia maxima:" VerticalOptions="Center" />
+                    <Slider Grid.Column="1" Minimum="1" Maximum="100" Value="{Binding MaxDistance}" />
+                </Grid>
+                <Label Text="{Binding MaxDistance, StringFormat='Distancia: {0} km'}" HorizontalOptions="End" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Entry Grid.Column="0" Placeholder="Preco minimo" Keyboard="Numeric" Text="{Binding MinPriceText}" />
+                    <Entry Grid.Column="1" Placeholder="Preco maximo" Keyboard="Numeric" Text="{Binding MaxPriceText}" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*">
+                    <Label Grid.Column="0" Text="Avaliacao minima:" VerticalOptions="Center" />
+                    <Slider Grid.Column="1" Minimum="0" Maximum="5" Value="{Binding MinRating}" />
+                </Grid>
+                <Label Text="{Binding MinRating, StringFormat='Avaliacao minima: {0}'}" HorizontalOptions="End" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Entry Grid.Column="0" Placeholder="Latitude" Keyboard="Numeric" Text="{Binding Latitude}" />
+                    <Entry Grid.Column="1" Placeholder="Longitude" Keyboard="Numeric" Text="{Binding Longitude}" />
+                </Grid>
+                <Button Text="Usar minha localizacao" Command="{Binding UseCurrentLocationCommand}" />
+                <Button Text="Buscar" Command="{Binding SearchCommand}" />
+                <Button Text="Buscar Proximos (Logado)" Command="{Binding SearchNearbyCommand}" />
+            </VerticalStackLayout>
+        </RefreshView>
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Results}">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="Nenhum resultado encontrado." TextColor="Gray" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="{x:Type m:ProviderSearchResult}">
+                    <Border Stroke="LightGray" StrokeThickness="1" Margin="8" Padding="12" StrokeShape="RoundRectangle 8">
+                        <VerticalStackLayout Spacing="4">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="{Binding FullName}" FontSize="16" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding DistanceKm, StringFormat='{0:F1} km'}" FontSize="12" TextColor="Gray" />
+                            </Grid>
+                            <Label Text="{Binding Rating, StringFormat='Avaliacao: {0}'}" FontSize="12" />
+                            <Label Text="{Binding TotalReviews, StringFormat='{0} avaliacoes'}" FontSize="12" TextColor="Gray" />
+                            <Label Text="{Binding Price, StringFormat='A partir de {0:C}'}" FontSize="12" TextColor="Green" />
+                            <Button Text="Ver detalhes"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectProviderCommand}"
+                                    CommandParameter="{Binding .}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

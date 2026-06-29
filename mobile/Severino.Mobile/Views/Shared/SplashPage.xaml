@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Shared"
+             x:Class="Severino.Mobile.Views.Shared.SplashPage"
+             x:DataType="vm:SplashViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled">
+    <Grid BackgroundColor="#0D9488">
+        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12">
+            <Label Text="Severino" FontSize="48" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+            <Label Text="Servicos a um toque" FontSize="16" TextColor="White" Opacity="0.9" HorizontalOptions="Center" />
+            <ActivityIndicator IsRunning="True" Color="White" Margin="0,24,0,0" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

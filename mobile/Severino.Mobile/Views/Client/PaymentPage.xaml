@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Client"
+             x:Class="Severino.Mobile.Views.Client.PaymentPage"
+             x:DataType="vm:PaymentViewModel"
+             Title="Pagamento">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
+            <Label Text="Forma de pagamento" FontAttributes="Bold"/>
+            <Label Text="{Binding Method}"/>
+            <Label Text="Valor" FontAttributes="Bold"/>
+            <Label Text="{Binding Amount, StringFormat='R$ {0:F2}'}" FontSize="24"/>
+            <Button Text="Pagar" Command="{Binding PayCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"/>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

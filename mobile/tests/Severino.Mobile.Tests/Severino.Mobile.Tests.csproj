@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="9.0.120" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Refit" Version="8.0.0" />
+    <PackageReference Include="xunit" Version="2.9.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Severino.Mobile\Models\MockModels.cs" Link="Severino.Mobile\Models\MockModels.cs" />
+    <Compile Include="..\..\Severino.Mobile\Models\CoreModels.cs" Link="Severino.Mobile\Models\CoreModels.cs" />
+    <Compile Include="..\..\Severino.Mobile\Models\AuthModels.cs" Link="Severino.Mobile\Models\AuthModels.cs" />
+    <Compile Include="..\..\Severino.Mobile\Models\CatalogModels.cs" Link="Severino.Mobile\Models\CatalogModels.cs" />
+    <Compile Include="..\..\Severino.Mobile\Models\SearchModels.cs" Link="Severino.Mobile\Models\SearchModels.cs" />
+    <Compile Include="..\..\Severino.Mobile\Services\ISeverinoApi.cs" Link="Severino.Mobile\Services\ISeverinoApi.cs" />
+    <Compile Include="..\..\Severino.Mobile\Services\ITokenStorageService.cs" Link="Severino.Mobile\Services\ITokenStorageService.cs" />
+    <Compile Include="..\..\Severino.Mobile\Services\LocationCaptureService.cs" Link="Severino.Mobile\Services\LocationCaptureService.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Client\HomeClientViewModel.cs" Link="Severino.Mobile\ViewModels\Client\HomeClientViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Provider\AddServiceViewModel.cs" Link="Severino.Mobile\ViewModels\Provider\AddServiceViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Provider\HomeProviderViewModel.cs" Link="Severino.Mobile\ViewModels\Provider\HomeProviderViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Provider\MyOrdersProviderViewModel.cs" Link="Severino.Mobile\ViewModels\Provider\MyOrdersProviderViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Provider\OrderDetailProviderViewModel.cs" Link="Severino.Mobile\ViewModels\Provider\OrderDetailProviderViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Provider\ProfileProviderViewModel.cs" Link="Severino.Mobile\ViewModels\Provider\ProfileProviderViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Provider\RegisterProviderViewModel.cs" Link="Severino.Mobile\ViewModels\Provider\RegisterProviderViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Shared\LoginViewModel.cs" Link="Severino.Mobile\ViewModels\Shared\LoginViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\ViewModels\Shared\ReviewReceivedPopupViewModel.cs" Link="Severino.Mobile\ViewModels\Shared\ReviewReceivedPopupViewModel.cs" />
+    <Compile Include="..\..\Severino.Mobile\Converters\StringToBoolConverter.cs" Link="Severino.Mobile\Converters\StringToBoolConverter.cs" />
+    <Compile Include="..\..\Severino.Mobile\Converters\HexToColorConverter.cs" Link="Severino.Mobile\Converters\HexToColorConverter.cs" />
+  </ItemGroup>
+
+</Project>

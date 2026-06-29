@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Shared"
+             x:Class="Severino.Mobile.Views.Shared.RegisterSelectorPage"
+             x:DataType="vm:RegisterSelectorViewModel"
+             Title="Criar Conta"
+             Shell.NavBarIsVisible="False">
+    <VerticalStackLayout Padding="24" Spacing="24" VerticalOptions="Center">
+        <Label Text="Como voce quer usar o Severino?" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" TextColor="#111827" />
+
+        <Button Text="Sou Cliente" Command="{Binding RegisterAsClientCommand}" HeightRequest="56" FontSize="16" CornerRadius="12" BackgroundColor="#0D9488" TextColor="White" FontAttributes="Bold" />
+        <Button Text="Sou Prestador" Command="{Binding RegisterAsProviderCommand}" HeightRequest="56" FontSize="16" CornerRadius="12" BackgroundColor="#0D9488" TextColor="White" FontAttributes="Bold" />
+
+        <Button Text="Voltar ao Login" Command="{Binding GoBackToLoginCommand}" BackgroundColor="Transparent" TextColor="#0D9488" FontAttributes="Bold" />
+    </VerticalStackLayout>
+</ContentPage>

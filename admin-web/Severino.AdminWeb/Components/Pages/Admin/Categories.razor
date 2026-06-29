@@ -1,0 +1,239 @@
+@page "/admin/categories"
+@attribute [Authorize(Roles = "Admin")]
+@using Severino.AdminWeb.Services
+@inject AdminApiService ApiService
+@rendermode InteractiveServer
+
+<PageTitle>Categorias - Severino Admin</PageTitle>
+
+<div class="sev-page">
+    <div class="d-flex justify-between align-center" style="margin-bottom: 16px;">
+        <div>
+            <div class="sev-page-title">Categorias</div>
+            <div class="sev-page-subtitle">Gerencie as categorias de servicos da plataforma</div>
+        </div>
+        <button class="btn-sev-primary" @onclick="ShowCreate">+ Nova categoria</button>
+    </div>
+
+    <div class="sev-card">
+        <table class="sev-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Icone</th>
+                    <th>Descricao</th>
+                    <th>Ordem</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Acoes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in _categories)
+                {
+                    <tr>
+                        <td style="font-weight: 600;">@c.Name</td>
+                        <td style="font-size: 18px;">@c.Icon</td>
+                        <td class="text-muted">@c.Description</td>
+                        <td>@c.SortOrder</td>
+                        <td>
+                            <label class="sev-switch">
+                                <div class="sev-switch-track @(c.IsActive ? "on" : "")" @onclick="() => ToggleActive(c)">
+                                    <div class="sev-switch-thumb"></div>
+                                </div>
+                            </label>
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="btn-sev-sm btn-sev-outline" @onclick="() => ShowEdit(c)">Editar</button>
+                            <button class="btn-sev-sm btn-sev-danger" style="margin-left: 6px;" @onclick="() => ConfirmDelete(c)">Remover</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<ConfirmModal Title="Confirmar exclusao" Message="@_deleteMessage" Visible="_showDeleteModal" OnConfirm="DeleteAsync" OnCancel="() => _showDeleteModal = false" />
+
+@if (_showForm)
+{
+    <div class="sev-modal-overlay sev-modal-show">
+        <div class="sev-modal" style="max-width: 440px;">
+            <div class="sev-modal-header">
+                <h4>@(_editing ? "Editar Categoria" : "Nova Categoria")</h4>
+            </div>
+            <div class="sev-modal-body">
+                <div class="mb-3">
+                    <label class="sev-label">Nome</label>
+                    <input class="sev-input" @bind="_form.Name" placeholder="Digite o nome" />
+                </div>
+                <div class="mb-3">
+                    <label class="sev-label">Icone (emoji)</label>
+                    <input class="sev-input" @bind="_form.Icon" placeholder="Ex: 🧹" />
+                </div>
+                <div class="mb-3">
+                    <label class="sev-label">Descricao</label>
+                    <input class="sev-input" @bind="_form.Description" placeholder="Descricao breve" />
+                </div>
+                <div class="mb-3">
+                    <label class="sev-label">Ordem</label>
+                    <input type="number" class="sev-input" @bind="_form.SortOrder" />
+                </div>
+                @if (_editing)
+                {
+                    <div class="mb-3">
+                        <label class="sev-label">Status</label>
+                        <label class="sev-switch">
+                            <div class="sev-switch-track @(_form.IsActive ? "on" : "")" @onclick="() => _form.IsActive = !_form.IsActive">
+                                <div class="sev-switch-thumb"></div>
+                            </div>
+                            <span style="font-size: 13px; color: #374151;">@(_form.IsActive ? "Ativo" : "Inativo")</span>
+                        </label>
+                    </div>
+                }
+            </div>
+            <div class="sev-modal-footer">
+                <button class="btn-sev-outline" @onclick="Cancel">Cancelar</button>
+                <button class="btn-sev-primary" @onclick="SaveAsync">Salvar</button>
+            </div>
+        </div>
+    </div>
+}
+
+<ToastNotification Message="@_toastMessage" Type="@_toastType" Visible="!string.IsNullOrEmpty(_toastMessage)" />
+
+@code {
+    private List<CategoryDto> _categories = new();
+    private bool _loading = true;
+    private string? _errorMessage;
+    private bool _showForm;
+    private bool _editing;
+    private CategoryForm _form = new();
+    private string _toastMessage = string.Empty;
+    private string _toastType = "success";
+    private bool _showDeleteModal;
+    private string _deleteMessage = string.Empty;
+    private CategoryDto? _categoryToDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _categories = await ApiService.GetCategoriesAsync();
+    }
+
+    private void ShowCreate()
+    {
+        _form = new CategoryForm();
+        _editing = false;
+        _showForm = true;
+    }
+
+    private void ShowEdit(CategoryDto dto)
+    {
+        _form = new CategoryForm
+        {
+            Id = dto.Id,
+            Name = dto.Name,
+            Description = dto.Description,
+            Icon = dto.Icon,
+            SortOrder = dto.SortOrder,
+            IsActive = dto.IsActive
+        };
+        _editing = true;
+        _showForm = true;
+    }
+
+    private void Cancel()
+    {
+        _showForm = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_editing)
+        {
+            var req = new UpdateCategoryRequest
+            {
+                Name = _form.Name,
+                Description = _form.Description,
+                Icon = _form.Icon,
+                SortOrder = _form.SortOrder,
+                IsActive = _form.IsActive
+            };
+            await ApiService.UpdateCategoryAsync(_form.Id, req);
+            ShowToast("Categoria atualizada com sucesso!", "success");
+        }
+        else
+        {
+            var req = new CreateCategoryRequest
+            {
+                Name = _form.Name,
+                Description = _form.Description,
+                Icon = _form.Icon,
+                SortOrder = _form.SortOrder
+            };
+            await ApiService.CreateCategoryAsync(req);
+            ShowToast("Categoria criada com sucesso!", "success");
+        }
+        _showForm = false;
+        await LoadAsync();
+    }
+
+    private async Task ConfirmDelete(CategoryDto dto)
+    {
+        var svcCount = await ApiService.CountServicesByCategoryAsync(dto.Id);
+        _categoryToDelete = dto;
+        _deleteMessage = svcCount > 0 ? $"Esta categoria possui {svcCount} servico(s) vinculado(s). Deseja realmente remover?" : "Tem certeza que deseja remover esta categoria?";
+        _showDeleteModal = true;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_categoryToDelete is null) return;
+        await ApiService.DeleteCategoryAsync(_categoryToDelete.Id);
+        _showDeleteModal = false;
+        _categoryToDelete = null;
+        ShowToast("Categoria removida com sucesso!", "success");
+        await LoadAsync();
+    }
+
+    private async Task ToggleActive(CategoryDto dto)
+    {
+        var req = new UpdateCategoryRequest
+        {
+            Name = dto.Name,
+            Description = dto.Description,
+            Icon = dto.Icon,
+            SortOrder = dto.SortOrder,
+            IsActive = !dto.IsActive
+        };
+        await ApiService.UpdateCategoryAsync(dto.Id, req);
+        await LoadAsync();
+    }
+
+    private void ShowToast(string message, string type)
+    {
+        _toastMessage = message;
+        _toastType = type;
+        InvokeAsync(StateHasChanged);
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(3000);
+            await InvokeAsync(() => { _toastMessage = string.Empty; StateHasChanged(); });
+        });
+    }
+
+    private class CategoryForm
+    {
+        public ulong Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public string? Icon { get; set; }
+        public int SortOrder { get; set; }
+        public bool IsActive { get; set; } = true;
+    }
+}

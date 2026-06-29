@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Severino.Mobile.Views.Admin.AdminConfigEditPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Admin"
+    x:DataType="vm:AdminConfigEditViewModel"
+    Title="Editar Config">
+
+    <ScrollView Padding="16">
+        <VerticalStackLayout Spacing="12">
+            <Label FontAttributes="Bold" FontSize="18" Text="{Binding Key}" />
+            <Label Text="{Binding Description}" TextColor="Gray" />
+            <Label Text="{Binding Type, StringFormat='Tipo: {0}'}" FontSize="12" TextColor="Gray" />
+
+            <ActivityIndicator
+                IsRunning="{Binding IsLoading}"
+                IsVisible="{Binding IsLoading}" />
+
+            <Frame Padding="12" BorderColor="LightGray" CornerRadius="8">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Valor:" FontAttributes="Bold" />
+                    <Entry Text="{Binding Value}" Placeholder="Digite o valor" />
+
+                    <Button
+                        Text="Salvar"
+                        Command="{Binding SaveCommand}"
+                        BackgroundColor="{StaticResource Primary}"
+                        TextColor="White" />
+
+                    <Label
+                        Text="{Binding Message}" />
+
+                    <Button
+                        Text="Voltar"
+                        Command="{Binding GoBackCommand}"
+                        BackgroundColor="Gray"
+                        TextColor="White" />
+                </VerticalStackLayout>
+            </Frame>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

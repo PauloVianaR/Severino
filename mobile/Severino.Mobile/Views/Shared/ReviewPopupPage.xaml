@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Shared"
+             x:Class="Severino.Mobile.Views.Shared.ReviewPopupPage"
+             x:DataType="vm:ReviewPopupViewModel"
+             Title="Avaliar">
+    <VerticalStackLayout Padding="24" Spacing="16" VerticalOptions="Center">
+        <Label Text="Avalie o servico" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center"/>
+        <Slider Minimum="1" Maximum="5" Value="{Binding Rating}" WidthRequest="200" HorizontalOptions="Center"/>
+        <Label Text="{Binding Rating, StringFormat='Nota: {0:F0}/5'}" HorizontalOptions="Center"/>
+        <Editor Placeholder="Comentario (opcional)" Text="{Binding Comment}" HeightRequest="100"/>
+        <Button Text="Enviar" Command="{Binding SubmitCommand}"/>
+    </VerticalStackLayout>
+</ContentPage>

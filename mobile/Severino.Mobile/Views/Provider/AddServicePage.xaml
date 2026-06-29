@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Provider"
+             x:Class="Severino.Mobile.Views.Provider.AddServicePage"
+             x:DataType="vm:AddServiceViewModel"
+             Title="Adicionar Servico"
+             Appearing="OnAppearing">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding ErrorMessage, Converter={StaticResource StringToBoolConverter}}" />
+            <Label Text="Categoria" FontAttributes="Bold"/>
+            <Picker Title="Selecione a categoria"
+                    ItemsSource="{Binding Categories}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedItem="{Binding SelectedCategory}" />
+            <Label Text="Servico" FontAttributes="Bold"/>
+            <Picker Title="Selecione o servico"
+                    ItemsSource="{Binding Services}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedItem="{Binding SelectedService}" />
+            <Label Text="Preco customizado" FontAttributes="Bold"/>
+            <Entry Placeholder="R$ 0,00" Keyboard="Numeric" Text="{Binding CustomPrice, StringFormat='{0:F2}'}" />
+            <Button Text="Salvar" Command="{Binding SaveCommand}" Margin="0,12,0,0"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

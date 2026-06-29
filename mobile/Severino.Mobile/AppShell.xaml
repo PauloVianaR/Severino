@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:shared="clr-namespace:Severino.Mobile.Views.Shared"
+       xmlns:admin="clr-namespace:Severino.Mobile.Views.Admin"
+       xmlns:client="clr-namespace:Severino.Mobile.Views.Client"
+       xmlns:provider="clr-namespace:Severino.Mobile.Views.Provider"
+       xmlns:catalog="clr-namespace:Severino.Mobile.Views.Catalog"
+       xmlns:search="clr-namespace:Severino.Mobile.Views.Search"
+       x:Class="Severino.Mobile.AppShell">
+
+    <ShellContent Route="login" ContentTemplate="{DataTemplate shared:LoginPage}" Shell.FlyoutBehavior="Disabled" FlyoutItemIsVisible="False" />
+    <ShellContent Route="registerSelector" ContentTemplate="{DataTemplate shared:RegisterSelectorPage}" Shell.FlyoutBehavior="Disabled" FlyoutItemIsVisible="False" />
+
+    <!-- Cliente -->
+    <FlyoutItem Title="Cliente" x:Name="clientFlyout" FlyoutItemIsVisible="False">
+        <ShellContent Route="homeClient" Title="Inicio" ContentTemplate="{DataTemplate client:HomeClientPage}" Icon="home.png" />
+        <ShellContent Route="search" Title="Buscar" ContentTemplate="{DataTemplate search:SearchPage}" Icon="search.png" />
+        <ShellContent Route="myOrders" Title="Pedidos" ContentTemplate="{DataTemplate client:MyOrdersPage}" Icon="orders.png" />
+        <ShellContent Route="profileClient" Title="Perfil" ContentTemplate="{DataTemplate client:ProfileClientPage}" Icon="user.png" />
+    </FlyoutItem>
+
+    <!-- Prestador -->
+    <FlyoutItem Title="Prestador" x:Name="providerFlyout" FlyoutItemIsVisible="False">
+        <ShellContent Route="homeProvider" Title="Inicio" ContentTemplate="{DataTemplate provider:HomeProviderPage}" Icon="home.png" />
+        <ShellContent Route="providerCatalog" Title="Catalogo" ContentTemplate="{DataTemplate catalog:ProviderCatalogPage}" Icon="catalog.png" />
+        <ShellContent Route="myOrdersProvider" Title="Pedidos" ContentTemplate="{DataTemplate provider:MyOrdersProviderPage}" Icon="orders.png" />
+        <ShellContent Route="profileProvider" Title="Perfil" ContentTemplate="{DataTemplate provider:ProfileProviderPage}" Icon="user.png" />
+    </FlyoutItem>
+
+    <!-- Admin -->
+    <FlyoutItem Title="Admin" x:Name="adminFlyout" FlyoutItemIsVisible="False">
+        <ShellContent Route="adminDashboard" Title="Dashboard" ContentTemplate="{DataTemplate admin:AdminHomePage}" Icon="dashboard.png" />
+        <ShellContent Route="categories" Title="Categorias" ContentTemplate="{DataTemplate catalog:CategoriesPage}" Icon="category.png" />
+        <ShellContent Route="adminConfigs" Title="Configs" ContentTemplate="{DataTemplate admin:AdminConfigsPage}" Icon="settings.png" />
+    </FlyoutItem>
+
+    <MenuItem Text="Sair" IconImageSource="logout.png" Clicked="OnLogoutClicked" />
+
+</Shell>

@@ -1,0 +1,141 @@
+@page "/admin/configs/{Key}"
+@attribute [Authorize(Roles = "Admin")]
+@using Severino.AdminWeb.Services
+@inject AdminApiService AdminApi
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Editar Config - @Key</PageTitle>
+
+<h2>Editar Configuração</h2>
+
+@if (_loading)
+{
+    <p>Carregando...</p>
+}
+else if (_config is not null)
+{
+    <div class="card" style="max-width: 600px;">
+        <div class="card-body">
+            <h5 class="card-title">@_config.Key</h5>
+            <p class="text-muted">@_config.Description</p>
+            <p><span class="badge bg-info">Tipo: @_config.Type</span></p>
+
+            <EditForm Model="@_model" OnValidSubmit="HandleSubmit" FormName="configEdit">
+                @if (_config.Type == "bool")
+                {
+                    <div class="form-check mb-3">
+                        <InputCheckbox class="form-check-input" @bind-Value="_boolValue" id="configValue" />
+                        <label class="form-check-label" for="configValue">Ativo</label>
+                    </div>
+                }
+                else if (_config.Type == "json")
+                {
+                    <div class="mb-3">
+                        <label for="configValue" class="form-label">Valor (JSON)</label>
+                        <InputTextArea class="form-control" @bind-Value="_model.Value" id="configValue" rows="5" />
+                    </div>
+                }
+                else if (_config.Type == "int" || _config.Type == "decimal")
+                {
+                    <div class="mb-3">
+                        <label for="configValue" class="form-label">Valor</label>
+                        <InputText class="form-control" @bind-Value="_model.Value" id="configValue" type="number" />
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3">
+                        <label for="configValue" class="form-label">Valor</label>
+                        <InputText class="form-control" @bind-Value="_model.Value" id="configValue" />
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(_message))
+                {
+                    <div class="alert @(_success ? "alert-success" : "alert-danger")">@_message</div>
+                }
+
+                <button type="submit" class="btn btn-primary" disabled="@_saving">
+                    @(_saving ? "Salvando..." : "Salvar")
+                </button>
+                <a href="/admin/configs" class="btn btn-secondary ms-2">Voltar</a>
+            </EditForm>
+        </div>
+    </div>
+}
+else
+{
+    <p class="text-danger">Configuração não encontrada.</p>
+    <a href="/admin/configs" class="btn btn-secondary">Voltar</a>
+}
+
+@code {
+    [Parameter] public string Key { get; set; } = string.Empty;
+
+    private ConfigDto? _config;
+    private ConfigEditModel _model = new();
+    private bool _loading = true;
+    private bool _saving;
+    private bool _boolValue;
+    private string? _message;
+    private bool _success;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _config = await AdminApi.GetConfigAsync(Key);
+            if (_config is not null)
+            {
+                _model.Value = _config.Value;
+                _boolValue = _config.Value == "1" || _config.Value.Equals("true", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        catch
+        {
+            _config = null;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        _saving = true;
+        _message = null;
+
+        var valueToSend = _config?.Type == "bool" ? (_boolValue ? "1" : "0") : _model.Value;
+
+        try
+        {
+            var success = await AdminApi.UpdateConfigAsync(Key, valueToSend);
+            if (success)
+            {
+                _success = true;
+                _message = "Configuração atualizada com sucesso!";
+            }
+            else
+            {
+                _success = false;
+                _message = "Erro ao atualizar configuração.";
+            }
+        }
+        catch (Exception ex)
+        {
+            _success = false;
+            _message = $"Erro: {ex.Message}";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private class ConfigEditModel
+    {
+        public string Value { get; set; } = string.Empty;
+    }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Catalog"
+             x:Class="Severino.Mobile.Views.Catalog.ServiceSearchPage"
+             x:DataType="vm:ServiceSearchViewModel"
+             Title="Buscar Servicos">
+    <Grid RowDefinitions="Auto,*">
+        <SearchBar Grid.Row="0" Text="{Binding Search}" SearchCommand="{Binding SearchCommand}" Placeholder="Buscar servico..." Margin="8" />
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsBusy}" Command="{Binding SearchCommand}">
+            <CollectionView ItemsSource="{Binding Results}" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Stroke="LightGray" StrokeThickness="1" Margin="8" Padding="12" StrokeShape="RoundRectangle 8">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                                <Label Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontSize="16" FontAttributes="Bold" />
+                                <Label Grid.Row="1" Grid.Column="0" Text="{Binding Description}" FontSize="12" TextColor="Gray" MaxLines="2" />
+                                <Label Grid.Row="2" Grid.Column="0" Text="{Binding BasePrice, StringFormat='A partir de {0:C}'}" FontSize="12" TextColor="Green" />
+                                <Button Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Text="Adicionar" VerticalOptions="Center" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ServiceSearchViewModel}}, Path=AddCommand}" CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Severino.Mobile.ViewModels.Client"
+             x:Class="Severino.Mobile.Views.Client.OrderDetailClientPage"
+             x:DataType="vm:OrderDetailClientViewModel"
+             Title="Detalhe do Pedido">
+    <ScrollView Padding="16">
+        <VerticalStackLayout Spacing="12">
+            <Label Text="{Binding Order.ServiceName}" FontSize="20" FontAttributes="Bold"/>
+            <Label Text="{Binding Order.Status}" FontSize="14" TextColor="Gray"/>
+            <Label Text="{Binding Order.ProviderName, StringFormat='Prestador: {0}'}" FontSize="14"/>
+            <Label Text="{Binding Order.ProviderPhone, StringFormat='Tel: {0}'}" FontSize="14"/>
+            <Label Text="{Binding Order.Notes, StringFormat='Obs: {0}'}" FontSize="14" TextColor="Gray"/>
+            <Label Text="{Binding Order.CreatedAt, StringFormat='Criado em: {0:dd/MM/yyyy HH:mm}'}" FontSize="14" TextColor="Gray"/>
+            <Label Text="{Binding Order.FinalAmount, StringFormat='Valor: R$ {0:F2}'}" FontSize="14"/>
+            <Button Text="Chat" Command="{Binding ChatCommand}"/>
+            <Button Text="Abrir Disputa" Command="{Binding OpenDisputeCommand}" BackgroundColor="#DC2626"/>
+            <Button Text="Pagar" Command="{Binding PayCommand}" BackgroundColor="#0D9488"/>
+            <Button Text="Avaliar" Command="{Binding ReviewCommand}" BackgroundColor="#F97316"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
