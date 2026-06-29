@@ -53,16 +53,6 @@ Portas padrão:
 - **API**: `http://localhost:5000`
 - **AdminWeb**: `http://localhost:5001`
 
-### Script PowerShell (fallback)
-
-Na raiz do repositório:
-
-```powershell
-.\start-all.ps1
-```
-
-Isso abre 3 janelas do PowerShell executando API, AdminWeb e Mobile (Android) simultaneamente.
-
 ### Manual (CLI)
 
 ```powershell
